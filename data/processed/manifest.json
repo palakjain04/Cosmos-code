@@ -1,0 +1,53 @@
+{
+  "created_at": "2026-11-29T10:58:02+00:00",
+  "source_file": "openalex_export.jsonl",
+  "papers": 10182,
+  "synthetic": false,
+  "papers_sha256": "b6fb7bafaa9401de724e192127f2f68c4a84569442defa062b2877a2287a29d9",
+  "embeddings": null,
+  "report": {
+    "rows_in": 10219,
+    "papers_out": 10182,
+    "skipped": {},
+    "duplicates_removed": 37,
+    "year_range": [
+      2015,
+      2026
+    ],
+    "columns_used": {
+      "paper_id": "paper_id",
+      "title": "title",
+      "abstract": "abstract",
+      "authors": "authors",
+      "publication_date": "publication_date",
+      "publication_year": "publication_year",
+      "journal": "journal",
+      "conference": "conference",
+      "doi": "doi",
+      "source_url": "source_url",
+      "open_access_url": "open_access_url",
+      "country": "country",
+      "organizations": "organizations",
+      "citation_count": "citation_count",
+      "reference_count": "reference_count",
+      "research_type": "research_type",
+      "topics": "topics",
+      "missions": "missions",
+      "technologies": "technologies",
+      "methods": "methods",
+      "entities": "entities",
+      "keywords": "keywords"
+    },
+    "missing_pct": {
+      "authors": 0.4,
+      "country": 16.7,
+      "doi": 8.4,
+      "methods": 87.4,
+      "missions": 78.2,
+      "organizations": 16.7,
+      "technologies": 90.3
+    },
+    "countries_without_iso_code": {},
+    "topics_outside_taxonomy": {}
+  }
+}

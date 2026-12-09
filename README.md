@@ -13,7 +13,7 @@ Stages 1–10 done, and stage 11 is ready to run: the import tooling exists, but
 
 ## Learn to build it
 
-A step-by-step course that rebuilds COSMOS from zero lives in [`learning-guide/`](learning-guide/00_START_HERE.md): 21 lessons, from setting up your computer to semantic search, recommendations, the knowledge graph, trends, research opportunities and the grounded assistant, and finally deploying it.
+A step-by-step course that rebuilds COSMOS from zero lives in [`learning-guide/`](learning-guide/00_START_HERE.md): 22 lessons, from setting up your computer to semantic search, recommendations, the knowledge graph, trends, research opportunities and the grounded assistant, and finally deploying it (including a click-by-click Vercel lesson).
 
 To learn the NLP ideas hands-on, open the companion notebook [`learning-guide/notebooks/NLP_BASICS.ipynb`](learning-guide/notebooks/NLP_BASICS.ipynb).
 
@@ -163,13 +163,56 @@ The Anthropic provider turns on the API's server-side refusal fallback: if the r
 
 To add another provider, implement `generate(question, passages) -> str`. The demo frontend (`mockAssistant.ts`) uses the extractive provider in the browser.
 
+## Real papers from OpenAlex
+
+COSMOS can load real research from **[OpenAlex](https://openalex.org)**, a free catalogue of the world's research. Its data is public domain (CC0), and it records each author's institution and country.
+
+The website never calls OpenAlex. A separate collector downloads a fixed sample once, the importer cleans it, and COSMOS serves that corpus. That matches the spec's "no daily ingestion" rule.
+
+**Refresh the corpus** (from `backend/`, about 5–10 minutes):
+
+```
+.venv\Scripts\python -m app.collect --dry-run       # 200 papers, prints the report, writes nothing
+.venv\Scripts\python -m app.collect                 # 2 x 10,000 random papers
+.venv\Scripts\python -m app.ingest ..\data\raw\openalex_export.jsonl --taxonomy ..\data\raw\openalex_taxonomy.json
+```
+
+Then start the API with `DATA_MODE=production` and the website with `npm run dev:api`.
+
+**What the collector does** (`backend/app/collect/`):
+
+1. **Sample.** It takes up to 10,000 *random* works from each of two OpenAlex subfields, Space and Planetary Science and Aerospace Engineering. The filters are 2015–2026, English, has an abstract, and type article, review or preprint. Random sampling keeps each year's share realistic, which the Trends page depends on.
+2. **Clean.** It rebuilds each abstract (OpenAlex stores abstracts as word → position lists), and skips Minor Planet Electronic Circulars (notices, not papers).
+3. **Keep space research only.** Aerospace also covers aircraft and drones, so an aerospace paper needs two different space signals ("spacecraft", "orbit", "lunar"…), or one signal plus a strong inherently-space topic. Space and Planetary Science papers are trusted as space research.
+4. **Tag** with a rule-based tagger (`tagger.py`, `lexicon.py`). It assigns up to 3 COSMOS topics (a pattern in the title counts 2, each abstract mention 1, and at least 2 is needed), plus methods, technologies and real mission names. Ambiguous names need context: "Dawn mission", not "dawn".
+5. **Convert.** Country is the first author's institution country, from OpenAlex's affiliation data, never guessed. Organizations, DOI, venue, citation counts and the open-access link come from OpenAlex; OpenAlex's own keywords are kept too.
+
+The real data needed three topics beyond the original taxonomy: **Planetary Science**, **Orbital Mechanics** and **Space Debris** (see `EXTRA_TOPICS` in `lexicon.py`). The collector writes the extended taxonomy next to the export.
+
+**The corpus collected on 2026-11-29:**
+
+| | |
+|---|---|
+| Downloaded | 20,000 works (200 requests, $0.02 of OpenAlex's free keyless budget) |
+| Kept as space research | 10,219; 10,182 after the importer removed 37 duplicates |
+| Countries / organizations / missions | 100 / 3,241 / 46 |
+| Papers with an affiliation country | 83% (the rest stay empty) |
+| Papers with a tagged method / technology / mission | 13% / 10% / 22% |
+
+**Limits to know**
+- The tagger is rule-based. Every tag can be traced to the words that triggered it, but it misses papers that use other wording, and a few non-space papers still slip through. In testing, an aviation-navigation paper was retrieved (though not cited) for a spacecraft-navigation question.
+- Topic counts reflect the sample. For example, Space Weather is large and Onboard AI is small.
+- The latest year (2026) is incomplete.
+- No API key is needed. Keyless use shares $0.10 a day of budget per IP address. If you hit the limit, create a free key at openalex.org (it raises the budget tenfold) and set `OPENALEX_API_KEY` before running the collector.
+- Downloaded pages are cached in `data/raw/openalex/` (ignored by git), so re-running with the same `--seed` is free. Use a new `--seed` for a new sample.
+
 ## Connecting the real corpus (stage 11)
 
 **1. Import your processed export.** CSV, JSONL, JSON and Parquet are supported; Parquet also needs `pip install pyarrow`. Run from `backend/`, and do a dry run first: it prints the validation report and writes nothing.
 
 ```
-.venv\Scripts\python -m app.ingest path	o\papers.parquet --dry-run
-.venv\Scripts\python -m app.ingest path	o\papers.parquet
+.venv\Scripts\python -m app.ingest path\to\papers.parquet --dry-run
+.venv\Scripts\python -m app.ingest path\to\papers.parquet
 ```
 
 Common column names are detected automatically, for example `id`/`uid`, `summary` for the abstract, `year`, `affiliation_country`, `institutions` and `topic_labels`. Override any field with `--map '{"country": "first_affiliation_country"}'`.
@@ -210,6 +253,7 @@ backend/app/
   corpus.py         fixed-corpus loader
   analytics.py      stats, trends, profiles, facets, paper queries
   search/           embedders, vector index, hybrid engine, text normalisation
+  collect/          OpenAlex collector + rule-based tagger (python -m app.collect)
   ingest/           corpus importer + validation report (python -m app.ingest)
   vectors.py        saved/cached/computed embedding selection
   rag/              grounded assistant + answer providers

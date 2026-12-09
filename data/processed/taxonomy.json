@@ -1,0 +1,617 @@
+{
+  "domains": [
+    {
+      "id": "spacecraft",
+      "name": "Spacecraft & Systems",
+      "icon": "🛰️",
+      "topics": [
+        "Spacecraft Systems Engineering",
+        "Satellite Technology",
+        "Spacecraft Structures",
+        "Thermal Systems",
+        "Spacecraft Power Systems"
+      ]
+    },
+    {
+      "id": "propulsion",
+      "name": "Propulsion",
+      "icon": "🚀",
+      "topics": [
+        "Rocket Propulsion",
+        "Electric Propulsion",
+        "Advanced Propulsion Concepts"
+      ]
+    },
+    {
+      "id": "autonomy",
+      "name": "Autonomy & Robotics",
+      "icon": "🤖",
+      "topics": [
+        "Autonomous Spacecraft",
+        "Spacecraft Navigation",
+        "Guidance and Control",
+        "Space Robotics",
+        "Swarm Robotics"
+      ]
+    },
+    {
+      "id": "missions",
+      "name": "Missions & Exploration",
+      "icon": "🌙",
+      "topics": [
+        "Lunar Exploration",
+        "Mars Exploration",
+        "Asteroid Exploration",
+        "Deep-Space Missions",
+        "Planetary Science",
+        "Orbital Mechanics"
+      ]
+    },
+    {
+      "id": "environment",
+      "name": "Space Environment",
+      "icon": "☀️",
+      "topics": [
+        "Space Weather",
+        "Solar Physics",
+        "Radiation Effects",
+        "Space Debris"
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI for Space",
+      "icon": "✨",
+      "topics": [
+        "Machine Learning",
+        "Computer Vision",
+        "Fault Detection",
+        "Mission Planning",
+        "Onboard AI"
+      ]
+    },
+    {
+      "id": "comms",
+      "name": "Communications",
+      "icon": "📡",
+      "topics": [
+        "Deep-Space Communication",
+        "Satellite Communication",
+        "Remote Sensing",
+        "Earth Observation"
+      ]
+    },
+    {
+      "id": "human",
+      "name": "Human Spaceflight",
+      "icon": "👩‍🚀",
+      "topics": [
+        "Life-Support Systems",
+        "Space Medicine"
+      ]
+    },
+    {
+      "id": "materials",
+      "name": "Materials & Manufacturing",
+      "icon": "🧪",
+      "topics": [
+        "Space Materials",
+        "In-Space Manufacturing",
+        "Additive Manufacturing"
+      ]
+    },
+    {
+      "id": "astrobio",
+      "name": "Astrobiology",
+      "icon": "🪐",
+      "topics": [
+        "Astrobiology",
+        "Life Detection",
+        "Planetary Atmospheres",
+        "Exoplanets"
+      ]
+    }
+  ],
+  "countries": [
+    {
+      "id": "af",
+      "name": "Afghanistan",
+      "flag": "🇦🇫"
+    },
+    {
+      "id": "dz",
+      "name": "Algeria",
+      "flag": "🇩🇿"
+    },
+    {
+      "id": "ar",
+      "name": "Argentina",
+      "flag": "🇦🇷"
+    },
+    {
+      "id": "am",
+      "name": "Armenia",
+      "flag": "🇦🇲"
+    },
+    {
+      "id": "au",
+      "name": "Australia",
+      "flag": "🇦🇺"
+    },
+    {
+      "id": "at",
+      "name": "Austria",
+      "flag": "🇦🇹"
+    },
+    {
+      "id": "az",
+      "name": "Azerbaijan",
+      "flag": "🇦🇿"
+    },
+    {
+      "id": "bd",
+      "name": "Bangladesh",
+      "flag": "🇧🇩"
+    },
+    {
+      "id": "by",
+      "name": "Belarus",
+      "flag": "🇧🇾"
+    },
+    {
+      "id": "be",
+      "name": "Belgium",
+      "flag": "🇧🇪"
+    },
+    {
+      "id": "bw",
+      "name": "Botswana",
+      "flag": "🇧🇼"
+    },
+    {
+      "id": "br",
+      "name": "Brazil",
+      "flag": "🇧🇷"
+    },
+    {
+      "id": "bg",
+      "name": "Bulgaria",
+      "flag": "🇧🇬"
+    },
+    {
+      "id": "bf",
+      "name": "Burkina Faso",
+      "flag": "🇧🇫"
+    },
+    {
+      "id": "ca",
+      "name": "Canada",
+      "flag": "🇨🇦"
+    },
+    {
+      "id": "cl",
+      "name": "Chile",
+      "flag": "🇨🇱"
+    },
+    {
+      "id": "cn",
+      "name": "China",
+      "flag": "🇨🇳"
+    },
+    {
+      "id": "co",
+      "name": "Colombia",
+      "flag": "🇨🇴"
+    },
+    {
+      "id": "hr",
+      "name": "Croatia",
+      "flag": "🇭🇷"
+    },
+    {
+      "id": "cy",
+      "name": "Cyprus",
+      "flag": "🇨🇾"
+    },
+    {
+      "id": "cz",
+      "name": "Czech Republic",
+      "flag": "🇨🇿"
+    },
+    {
+      "id": "dk",
+      "name": "Denmark",
+      "flag": "🇩🇰"
+    },
+    {
+      "id": "ec",
+      "name": "Ecuador",
+      "flag": "🇪🇨"
+    },
+    {
+      "id": "eg",
+      "name": "Egypt",
+      "flag": "🇪🇬"
+    },
+    {
+      "id": "ee",
+      "name": "Estonia",
+      "flag": "🇪🇪"
+    },
+    {
+      "id": "et",
+      "name": "Ethiopia",
+      "flag": "🇪🇹"
+    },
+    {
+      "id": "fi",
+      "name": "Finland",
+      "flag": "🇫🇮"
+    },
+    {
+      "id": "fr",
+      "name": "France",
+      "flag": "🇫🇷"
+    },
+    {
+      "id": "gm",
+      "name": "Gambia",
+      "flag": "🇬🇲"
+    },
+    {
+      "id": "ge",
+      "name": "Georgia",
+      "flag": "🇬🇪"
+    },
+    {
+      "id": "de",
+      "name": "Germany",
+      "flag": "🇩🇪"
+    },
+    {
+      "id": "gh",
+      "name": "Ghana",
+      "flag": "🇬🇭"
+    },
+    {
+      "id": "gr",
+      "name": "Greece",
+      "flag": "🇬🇷"
+    },
+    {
+      "id": "hn",
+      "name": "Honduras",
+      "flag": "🇭🇳"
+    },
+    {
+      "id": "hk",
+      "name": "Hong Kong",
+      "flag": "🇭🇰"
+    },
+    {
+      "id": "hu",
+      "name": "Hungary",
+      "flag": "🇭🇺"
+    },
+    {
+      "id": "in",
+      "name": "India",
+      "flag": "🇮🇳"
+    },
+    {
+      "id": "id",
+      "name": "Indonesia",
+      "flag": "🇮🇩"
+    },
+    {
+      "id": "ir",
+      "name": "Iran",
+      "flag": "🇮🇷"
+    },
+    {
+      "id": "iq",
+      "name": "Iraq",
+      "flag": "🇮🇶"
+    },
+    {
+      "id": "ie",
+      "name": "Ireland",
+      "flag": "🇮🇪"
+    },
+    {
+      "id": "il",
+      "name": "Israel",
+      "flag": "🇮🇱"
+    },
+    {
+      "id": "it",
+      "name": "Italy",
+      "flag": "🇮🇹"
+    },
+    {
+      "id": "jp",
+      "name": "Japan",
+      "flag": "🇯🇵"
+    },
+    {
+      "id": "kz",
+      "name": "Kazakhstan",
+      "flag": "🇰🇿"
+    },
+    {
+      "id": "ke",
+      "name": "Kenya",
+      "flag": "🇰🇪"
+    },
+    {
+      "id": "lv",
+      "name": "Latvia",
+      "flag": "🇱🇻"
+    },
+    {
+      "id": "ly",
+      "name": "Libya",
+      "flag": "🇱🇾"
+    },
+    {
+      "id": "lt",
+      "name": "Lithuania",
+      "flag": "🇱🇹"
+    },
+    {
+      "id": "lu",
+      "name": "Luxembourg",
+      "flag": "🇱🇺"
+    },
+    {
+      "id": "mo",
+      "name": "Macao",
+      "flag": "🇲🇴"
+    },
+    {
+      "id": "my",
+      "name": "Malaysia",
+      "flag": "🇲🇾"
+    },
+    {
+      "id": "mt",
+      "name": "Malta",
+      "flag": "🇲🇹"
+    },
+    {
+      "id": "mx",
+      "name": "Mexico",
+      "flag": "🇲🇽"
+    },
+    {
+      "id": "mn",
+      "name": "Mongolia",
+      "flag": "🇲🇳"
+    },
+    {
+      "id": "ma",
+      "name": "Morocco",
+      "flag": "🇲🇦"
+    },
+    {
+      "id": "np",
+      "name": "Nepal",
+      "flag": "🇳🇵"
+    },
+    {
+      "id": "nl",
+      "name": "Netherlands",
+      "flag": "🇳🇱"
+    },
+    {
+      "id": "nz",
+      "name": "New Zealand",
+      "flag": "🇳🇿"
+    },
+    {
+      "id": "ng",
+      "name": "Nigeria",
+      "flag": "🇳🇬"
+    },
+    {
+      "id": "mk",
+      "name": "North Macedonia",
+      "flag": "🇲🇰"
+    },
+    {
+      "id": "no",
+      "name": "Norway",
+      "flag": "🇳🇴"
+    },
+    {
+      "id": "pk",
+      "name": "Pakistan",
+      "flag": "🇵🇰"
+    },
+    {
+      "id": "pe",
+      "name": "Peru",
+      "flag": "🇵🇪"
+    },
+    {
+      "id": "ph",
+      "name": "Philippines",
+      "flag": "🇵🇭"
+    },
+    {
+      "id": "pl",
+      "name": "Poland",
+      "flag": "🇵🇱"
+    },
+    {
+      "id": "pt",
+      "name": "Portugal",
+      "flag": "🇵🇹"
+    },
+    {
+      "id": "pr",
+      "name": "Puerto Rico",
+      "flag": "🇵🇷"
+    },
+    {
+      "id": "qa",
+      "name": "Qatar",
+      "flag": "🇶🇦"
+    },
+    {
+      "id": "ro",
+      "name": "Romania",
+      "flag": "🇷🇴"
+    },
+    {
+      "id": "ru",
+      "name": "Russia",
+      "flag": "🇷🇺"
+    },
+    {
+      "id": "sa",
+      "name": "Saudi Arabia",
+      "flag": "🇸🇦"
+    },
+    {
+      "id": "rs",
+      "name": "Serbia",
+      "flag": "🇷🇸"
+    },
+    {
+      "id": "sg",
+      "name": "Singapore",
+      "flag": "🇸🇬"
+    },
+    {
+      "id": "sk",
+      "name": "Slovakia",
+      "flag": "🇸🇰"
+    },
+    {
+      "id": "si",
+      "name": "Slovenia",
+      "flag": "🇸🇮"
+    },
+    {
+      "id": "za",
+      "name": "South Africa",
+      "flag": "🇿🇦"
+    },
+    {
+      "id": "kr",
+      "name": "South Korea",
+      "flag": "🇰🇷"
+    },
+    {
+      "id": "es",
+      "name": "Spain",
+      "flag": "🇪🇸"
+    },
+    {
+      "id": "lk",
+      "name": "Sri Lanka",
+      "flag": "🇱🇰"
+    },
+    {
+      "id": "sd",
+      "name": "Sudan",
+      "flag": "🇸🇩"
+    },
+    {
+      "id": "sj",
+      "name": "Svalbard and Jan Mayen",
+      "flag": "🇸🇯"
+    },
+    {
+      "id": "se",
+      "name": "Sweden",
+      "flag": "🇸🇪"
+    },
+    {
+      "id": "ch",
+      "name": "Switzerland",
+      "flag": "🇨🇭"
+    },
+    {
+      "id": "tw",
+      "name": "Taiwan",
+      "flag": "🇹🇼"
+    },
+    {
+      "id": "tj",
+      "name": "Tajikistan",
+      "flag": "🇹🇯"
+    },
+    {
+      "id": "tz",
+      "name": "Tanzania",
+      "flag": "🇹🇿"
+    },
+    {
+      "id": "th",
+      "name": "Thailand",
+      "flag": "🇹🇭"
+    },
+    {
+      "id": "tn",
+      "name": "Tunisia",
+      "flag": "🇹🇳"
+    },
+    {
+      "id": "tr",
+      "name": "Turkey",
+      "flag": "🇹🇷"
+    },
+    {
+      "id": "ug",
+      "name": "Uganda",
+      "flag": "🇺🇬"
+    },
+    {
+      "id": "ua",
+      "name": "Ukraine",
+      "flag": "🇺🇦"
+    },
+    {
+      "id": "ae",
+      "name": "United Arab Emirates",
+      "flag": "🇦🇪"
+    },
+    {
+      "id": "gb",
+      "name": "United Kingdom",
+      "flag": "🇬🇧"
+    },
+    {
+      "id": "us",
+      "name": "United States",
+      "flag": "🇺🇸"
+    },
+    {
+      "id": "uy",
+      "name": "Uruguay",
+      "flag": "🇺🇾"
+    },
+    {
+      "id": "ve",
+      "name": "Venezuela",
+      "flag": "🇻🇪"
+    },
+    {
+      "id": "vn",
+      "name": "Vietnam",
+      "flag": "🇻🇳"
+    },
+    {
+      "id": "zm",
+      "name": "Zambia",
+      "flag": "🇿🇲"
+    },
+    {
+      "id": "zw",
+      "name": "Zimbabwe",
+      "flag": "🇿🇼"
+    }
+  ]
+}

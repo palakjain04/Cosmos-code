@@ -58,8 +58,9 @@ Each lesson has the same parts:
 | 18 | Connect real data | 25 min | Importing and validating a real paper export |
 | 19 | Final checklist and what's next | 15 min | Review, and what the finished COSMOS adds |
 | 20 | Deploy your COSMOS | 45–60 min | Production builds, hosting, environment variables, CORS, going live |
+| 21 | Deploy on Vercel, step by step | 30–45 min | Both website and API on Vercel, click by click |
 
-About **10–11 hours** in total. Do one or two lessons per sitting.
+About **11–12 hours** in total. Do one or two lessons per sitting.
 
 ### Companion notebook: NLP basics
 

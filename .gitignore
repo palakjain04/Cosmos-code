@@ -5,6 +5,11 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# public settings only (which API address the site uses), needed by `npm run dev:api`
+!frontend/.env.api
+
+# OpenAlex download cache: large and re-downloadable with `python -m app.collect`
+data/raw/openalex/
 node_modules/
 dist/
 build/

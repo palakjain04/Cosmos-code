@@ -20,6 +20,16 @@ ISO2 = {
     "cuba": "CU", "costa rica": "CR", "belarus": "BY", "armenia": "AM", "azerbaijan": "AZ", "georgia": "GE",
     "cyprus": "CY", "malta": "MT", "north korea": "KP", "mongolia": "MN", "bhutan": "BT", "myanmar": "MM",
     "cambodia": "KH", "laos": "LA", "brunei": "BN", "angola": "AO", "rwanda": "RW", "uganda": "UG", "tanzania": "TZ",
+    "macao": "MO", "burkina faso": "BF", "tajikistan": "TJ", "puerto rico": "PR", "libya": "LY",
+    "svalbard and jan mayen": "SJ", "north macedonia": "MK", "zimbabwe": "ZW", "afghanistan": "AF", "zambia": "ZM",
+    "honduras": "HN", "gambia": "GM", "sudan": "SD", "botswana": "BW", "cameroon": "CM", "senegal": "SN",
+    "côte d'ivoire": "CI", "mozambique": "MZ", "namibia": "NA", "madagascar": "MG", "mauritius": "MU",
+    "paraguay": "PY", "guatemala": "GT", "panama": "PA", "jamaica": "JM", "trinidad and tobago": "TT",
+    "bahrain": "BH", "yemen": "YE", "syria": "SY", "palestine": "PS", "kyrgyzstan": "KG", "turkmenistan": "TM",
+    "moldova": "MD", "bosnia and herzegovina": "BA", "albania": "AL", "montenegro": "ME", "kosovo": "XK",
+    "greenland": "GL", "el salvador": "SV", "dominican republic": "DO", "nicaragua": "NI", "benin": "BJ",
+    "niger": "NE", "mali": "ML", "chad": "TD", "somalia": "SO", "eritrea": "ER", "malawi": "MW", "fiji": "FJ",
+    "papua new guinea": "PG", "maldives": "MV", "réunion": "RE", "french guiana": "GF", "new caledonia": "NC",
 }
 ALIASES = {
     "usa": "united states", "us": "united states", "u.s.": "united states", "u.s.a.": "united states",
@@ -32,14 +42,25 @@ ALIASES = {
     "czechia": "czech republic", "uae": "united arab emirates", "türkiye": "turkey", "turkiye": "turkey",
     "viet nam": "vietnam", "iran, islamic republic of": "iran", "deutschland": "germany",
 }
-DISPLAY = {"united states": "United States", "united kingdom": "United Kingdom", "united arab emirates": "United Arab Emirates"}
+DISPLAY = {"united states": "United States", "united kingdom": "United Kingdom", "united arab emirates": "United Arab Emirates",
+           "côte d'ivoire": "Côte d'Ivoire", "bosnia and herzegovina": "Bosnia and Herzegovina",
+           "trinidad and tobago": "Trinidad and Tobago", "svalbard and jan mayen": "Svalbard and Jan Mayen",
+           "réunion": "Réunion"}
+
+
+CODE_TO_NAME = {code: name for name, code in ISO2.items()}
 
 
 def normalize_country(raw: str | None) -> tuple[str | None, str | None]:
-    """Return (display name, ISO2 or None). Unknown names are kept as given, title-cased."""
+    """Return (display name, ISO2 or None). Accepts names, aliases or ISO2 codes ("CN").
+    Unknown values are kept as given."""
     if not raw or not str(raw).strip():
         return None, None
-    key = re.sub(r"\s+", " ", str(raw).strip().lower())
+    text = str(raw).strip()
+    if len(text) == 2 and text.isalpha() and text.upper() in CODE_TO_NAME:  # an ISO 3166-1 alpha-2 code
+        name = CODE_TO_NAME[text.upper()]
+        return DISPLAY.get(name, name.title()), text.upper()
+    key = re.sub(r"\s+", " ", text.lower())
     key = ALIASES.get(key, key)
     code = ISO2.get(key)
     if code:
