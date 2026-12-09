@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-09T18:02:22+00:00",
+  "created_at": "2026-12-09T18:56:47+00:00",
   "source_file": "openalex_export.jsonl",
   "papers": 10116,
   "synthetic": false,
@@ -53,8 +53,8 @@
     "topics_outside_taxonomy": {}
   },
   "changes": {
-    "previous_papers": 10214,
+    "previous_papers": 10116,
     "added": [],
-    "removed": 98
+    "removed": 0
   }
 }

@@ -1,6 +1,7 @@
 """COSMOS API. Run: uvicorn app.main:app --reload --port 8010 (from backend/)."""
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 from typing import Literal, Optional
 
@@ -20,6 +21,7 @@ from .rag.assistant import ResearchAssistant
 from .rag.providers import make_provider
 from .recommend import Recommender
 from .trends import Trends
+from .search import prebuilt
 from .search.engine import SearchEngine, doc_text
 from .vectors import setup_vectors
 
@@ -39,24 +41,47 @@ class State:
     vector_note: str
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def build_state() -> "State":
     s = State()
     s.corpus = Corpus.load(settings.data_dir)
     s.analytics = Analytics(s.corpus)
     v = setup_vectors(s.corpus.papers, settings.data_dir, settings.embedder, settings.st_model, [doc_text(p) for p in s.corpus.papers])
-    s.engine = SearchEngine(s.corpus.papers, s.corpus.all_topics, v.search_embedder, v.search_doc_vectors)
+    index = prebuilt.load(settings.data_dir) if v.search_embedder.name == "lsa" and v.search_doc_vectors is None else None
+    if index:
+        v.search_embedder, v.search_doc_vectors = prebuilt.lsa_embedder(index), index["doc_vectors"]
+        v.note = "LSA embeddings loaded from the prebuilt search index"
+    s.engine = SearchEngine(s.corpus.papers, s.corpus.all_topics, v.search_embedder, v.search_doc_vectors,
+                            sparse=(index["tfidf"], index["sparse"]) if index else None)
     sim = v.similarity_vectors if v.similarity_vectors is not None else s.engine.dense.vectors
     s.vector_note = v.note
     s.recommender = Recommender(s.corpus.papers, sim, v.similarity_method)
     s.graph = KnowledgeGraph(s.corpus)
     s.trends = Trends(s.corpus)
     s.opportunities = OpportunityFinder(s.corpus, sim, v.similarity_method)
-    s.opportunities.all()  # score every topic pair once at startup rather than on the first request
+    # Topic-pair opportunities are scored on the first /opportunities request (about 10 s on 10k papers),
+    # so a serverless cold start stays short.
     s.trends.report(3)     # warm the default trend window (same key the endpoints use)
     s.assistant = ResearchAssistant(s.engine, s.corpus.papers, make_provider(settings.llm_provider, settings.llm_model))
     log.info("Loaded %d papers (%s mode, %s retrieval)", len(s.corpus.papers), settings.data_mode, s.engine.retrieval)
-    app.state.cosmos = s
+    return s
+
+
+_state_lock = threading.Lock()
+
+
+def get_state(app: FastAPI) -> "State":
+    """The loaded corpus and models. Built at startup, or on the first request when the host
+    doesn't run ASGI startup events (some serverless runtimes)."""
+    if getattr(app.state, "cosmos", None) is None:
+        with _state_lock:
+            if getattr(app.state, "cosmos", None) is None:
+                app.state.cosmos = build_state()
+    return app.state.cosmos
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_state(app)
     yield
 
 
@@ -65,7 +90,7 @@ app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), al
 
 
 def st(request: Request) -> State:
-    return request.app.state.cosmos
+    return get_state(request.app)
 
 
 class Filters:

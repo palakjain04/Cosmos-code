@@ -19,3 +19,8 @@ def analyze(text: str) -> list[str]:
     """Lowercase, tokenise, drop stop words, stem; adds bigrams of the stemmed tokens."""
     toks = [stem(t) for t in _TOKEN.findall(text.lower()) if t not in ENGLISH_STOP_WORDS and (len(t) > 1)]
     return toks + [f"{a} {b}" for a, b in zip(toks, toks[1:])]
+
+
+def analyze_unigrams(text: str) -> list[str]:
+    """Stemmed single words only: the LSA vocabulary (bigrams would multiply its size for little gain)."""
+    return [stem(t) for t in _TOKEN.findall(text.lower()) if t not in ENGLISH_STOP_WORDS and (len(t) > 1)]

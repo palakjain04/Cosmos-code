@@ -18,7 +18,7 @@ class Settings:
     # Answer generator: "extractive" (no LLM, default) or "anthropic" (needs requirements-llm.txt + credentials).
     llm_provider: str = os.getenv("LLM_PROVIDER", "extractive")
     llm_model: str = os.getenv("LLM_MODEL", "claude-opus-5-5")
-    cors_origins: tuple[str, ...] = tuple(os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:5174").split(","))
+    cors_origins: tuple[str, ...] = tuple(os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:5174,https://cosmos-code-frontend.vercel.app").split(","))
 
     @property
     def data_dir(self) -> Path:

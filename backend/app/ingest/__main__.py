@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from ..config import ROOT
+from ..search import prebuilt
 from .normalize import build, read_rows
 
 DEFAULT_TAXONOMY = ROOT / "data" / "mock" / "taxonomy.json"
@@ -85,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
         (a.out / "embeddings.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         manifest["embeddings"] = meta
     (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    (a.out / prebuilt.FILE).unlink(missing_ok=True)
+    if emb is None:  # LSA search: prebuild the index so the API starts in seconds
+        print("Building the search index…", file=sys.stderr)
+        path = prebuilt.save(prebuilt.build(papers, manifest["papers_sha256"]), a.out)
+        print(f"Wrote {path.name} ({path.stat().st_size / 1e6:.1f} MB)", file=sys.stderr)
     print(f"\nWrote {len(papers)} papers to {a.out}. Start the API with DATA_MODE=production.", file=sys.stderr)
     return 0
 

@@ -45,6 +45,12 @@ def doc_text(p: Paper) -> str:
     return " ".join([p.title, p.abstract, *d.topics, *d.methods, *d.technologies, *d.missions, *d.keywords])
 
 
+def fit_sparse(docs: list[str]):
+    """Keyword index: TF-IDF over stemmed words and bigrams that occur in at least 2 papers."""
+    tfidf = TfidfVectorizer(analyzer=analyze, sublinear_tf=True, min_df=2 if len(docs) >= 50 else 1)
+    return tfidf, normalize(tfidf.fit_transform(docs))
+
+
 @dataclass
 class Scored:
     index: int
@@ -52,14 +58,17 @@ class Scored:
 
 
 class SearchEngine:
-    def __init__(self, papers: list[Paper], topics: list[str], embedder: Embedder, doc_vectors=None):
-        """doc_vectors: precomputed, L2-normalised document embeddings in `embedder`'s space (optional)."""
+    def __init__(self, papers: list[Paper], topics: list[str], embedder: Embedder, doc_vectors=None, sparse=None):
+        """doc_vectors: precomputed, L2-normalised document embeddings in `embedder`'s space (optional).
+        sparse: a prebuilt (fitted TfidfVectorizer, normalised matrix) pair from search/prebuilt.py (optional)."""
         self.papers, self.topics, self.embedder = papers, topics, embedder
         docs = [doc_text(p) for p in papers]
         self.dense = VectorIndex(doc_vectors if doc_vectors is not None else embedder.fit(docs))
         self.topic_vecs = embedder.encode(topics)
-        self.tfidf = TfidfVectorizer(analyzer=analyze, sublinear_tf=True)
-        self.sparse = normalize(self.tfidf.fit_transform(docs))
+        if sparse is not None:
+            self.tfidf, self.sparse = sparse
+        else:
+            self.tfidf, self.sparse = fit_sparse(docs)
         self.entity_terms = [terms(" ".join(p.derived.methods + p.derived.technologies + p.derived.missions + p.derived.entities))
                              for p in papers]
 

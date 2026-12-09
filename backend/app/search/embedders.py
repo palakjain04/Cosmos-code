@@ -14,7 +14,7 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
-from .text import analyze
+from .text import analyze_unigrams
 
 log = logging.getLogger(__name__)
 
@@ -34,10 +34,14 @@ class LsaEmbedder:
 
     def __init__(self, dims: int = 128, seed: int = 0):
         self.dims, self.seed = dims, seed
-        self.vec = TfidfVectorizer(analyzer=analyze, sublinear_tf=True)
+        # Words seen in only one paper carry no co-occurrence signal and make the SVD slow.
+        self.vec = TfidfVectorizer(analyzer=analyze_unigrams, sublinear_tf=True, min_df=2)
 
     def fit(self, docs: list[str]) -> np.ndarray:
         x = self.vec.fit_transform(docs)
+        if x.shape[1] < 3:  # tiny corpora (tests): fall back to every word
+            self.vec = TfidfVectorizer(analyzer=analyze_unigrams, sublinear_tf=True)
+            x = self.vec.fit_transform(docs)
         k = max(2, min(self.dims, x.shape[1] - 1, x.shape[0] - 1))
         self.svd = TruncatedSVD(n_components=k, random_state=self.seed)
         return normalize(self.svd.fit_transform(x))
