@@ -15,3 +15,5 @@ dist/
 build/
 .vite/
 .DS_Store
+data/logs/
+data/raw/openalex_export.new.jsonl

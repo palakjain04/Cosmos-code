@@ -114,9 +114,9 @@
   ],
   "countries": [
     {
-      "id": "af",
-      "name": "Afghanistan",
-      "flag": "🇦🇫"
+      "id": "al",
+      "name": "Albania",
+      "flag": "🇦🇱"
     },
     {
       "id": "dz",
@@ -127,11 +127,6 @@
       "id": "ar",
       "name": "Argentina",
       "flag": "🇦🇷"
-    },
-    {
-      "id": "am",
-      "name": "Armenia",
-      "flag": "🇦🇲"
     },
     {
       "id": "au",
@@ -164,9 +159,9 @@
       "flag": "🇧🇪"
     },
     {
-      "id": "bw",
-      "name": "Botswana",
-      "flag": "🇧🇼"
+      "id": "bo",
+      "name": "Bolivia",
+      "flag": "🇧🇴"
     },
     {
       "id": "br",
@@ -187,6 +182,11 @@
       "id": "ca",
       "name": "Canada",
       "flag": "🇨🇦"
+    },
+    {
+      "id": "td",
+      "name": "Chad",
+      "flag": "🇹🇩"
     },
     {
       "id": "cl",
@@ -219,6 +219,11 @@
       "flag": "🇨🇿"
     },
     {
+      "id": "ci",
+      "name": "Côte d'Ivoire",
+      "flag": "🇨🇮"
+    },
+    {
       "id": "dk",
       "name": "Denmark",
       "flag": "🇩🇰"
@@ -244,6 +249,11 @@
       "flag": "🇪🇹"
     },
     {
+      "id": "fj",
+      "name": "Fiji",
+      "flag": "🇫🇯"
+    },
+    {
       "id": "fi",
       "name": "Finland",
       "flag": "🇫🇮"
@@ -252,11 +262,6 @@
       "id": "fr",
       "name": "France",
       "flag": "🇫🇷"
-    },
-    {
-      "id": "gm",
-      "name": "Gambia",
-      "flag": "🇬🇲"
     },
     {
       "id": "ge",
@@ -344,9 +349,19 @@
       "flag": "🇰🇪"
     },
     {
+      "id": "kg",
+      "name": "Kyrgyzstan",
+      "flag": "🇰🇬"
+    },
+    {
       "id": "lv",
       "name": "Latvia",
       "flag": "🇱🇻"
+    },
+    {
+      "id": "lb",
+      "name": "Lebanon",
+      "flag": "🇱🇧"
     },
     {
       "id": "ly",
@@ -367,6 +382,11 @@
       "id": "mo",
       "name": "Macao",
       "flag": "🇲🇴"
+    },
+    {
+      "id": "mw",
+      "name": "Malawi",
+      "flag": "🇲🇼"
     },
     {
       "id": "my",
@@ -424,6 +444,11 @@
       "flag": "🇳🇴"
     },
     {
+      "id": "om",
+      "name": "Oman",
+      "flag": "🇴🇲"
+    },
+    {
       "id": "pk",
       "name": "Pakistan",
       "flag": "🇵🇰"
@@ -432,11 +457,6 @@
       "id": "pe",
       "name": "Peru",
       "flag": "🇵🇪"
-    },
-    {
-      "id": "ph",
-      "name": "Philippines",
-      "flag": "🇵🇭"
     },
     {
       "id": "pl",
@@ -469,6 +489,16 @@
       "flag": "🇷🇺"
     },
     {
+      "id": "rw",
+      "name": "Rwanda",
+      "flag": "🇷🇼"
+    },
+    {
+      "id": "sz",
+      "name": "SZ",
+      "flag": ""
+    },
+    {
       "id": "sa",
       "name": "Saudi Arabia",
       "flag": "🇸🇦"
@@ -487,11 +517,6 @@
       "id": "sk",
       "name": "Slovakia",
       "flag": "🇸🇰"
-    },
-    {
-      "id": "si",
-      "name": "Slovenia",
-      "flag": "🇸🇮"
     },
     {
       "id": "za",
@@ -514,11 +539,6 @@
       "flag": "🇱🇰"
     },
     {
-      "id": "sd",
-      "name": "Sudan",
-      "flag": "🇸🇩"
-    },
-    {
       "id": "sj",
       "name": "Svalbard and Jan Mayen",
       "flag": "🇸🇯"
@@ -534,6 +554,11 @@
       "flag": "🇨🇭"
     },
     {
+      "id": "sy",
+      "name": "Syria",
+      "flag": "🇸🇾"
+    },
+    {
       "id": "tw",
       "name": "Taiwan",
       "flag": "🇹🇼"
@@ -542,11 +567,6 @@
       "id": "tj",
       "name": "Tajikistan",
       "flag": "🇹🇯"
-    },
-    {
-      "id": "tz",
-      "name": "Tanzania",
-      "flag": "🇹🇿"
     },
     {
       "id": "th",
@@ -594,6 +614,11 @@
       "flag": "🇺🇾"
     },
     {
+      "id": "uz",
+      "name": "Uzbekistan",
+      "flag": "🇺🇿"
+    },
+    {
       "id": "ve",
       "name": "Venezuela",
       "flag": "🇻🇪"
@@ -602,11 +627,6 @@
       "id": "vn",
       "name": "Vietnam",
       "flag": "🇻🇳"
-    },
-    {
-      "id": "zm",
-      "name": "Zambia",
-      "flag": "🇿🇲"
     },
     {
       "id": "zw",

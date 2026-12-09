@@ -9,13 +9,15 @@ Then import it (the collector also writes the taxonomy it tagged with):
 and run the API with DATA_MODE=production.
 
 Downloaded pages are cached in data/raw/openalex/, so re-running is free. Delete that folder
-(or change --seed) to draw a new sample.
+(or change --seed) to draw a new sample. `--fresh` re-downloads into a dated cache folder:
+the weekly update uses it so newly published papers enter the sample.
 """
 import argparse
 import json
 import re
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 from ..config import ROOT
@@ -48,7 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "raw" / "openalex_export.jsonl")
     ap.add_argument("--cache", type=Path, default=ROOT / "data" / "raw" / "openalex")
     ap.add_argument("--dry-run", action="store_true", help="fetch one page per subfield and print stats only")
+    ap.add_argument("--fresh", action="store_true",
+                    help="ignore earlier downloads and re-sample today's OpenAlex (used by the weekly update)")
     a = ap.parse_args(argv)
+    if a.fresh:
+        a.cache = a.cache / date.today().isoformat()
 
     y0, y1 = (int(x) for x in a.years.split("-"))
     size = 100 if a.dry_run else a.per_subfield
