@@ -121,6 +121,9 @@ export const mockAdapter: DataSource = {
   getRecentPapers: (limit = 6) =>
     respond([...corpus].sort((a, b) => b.publication_date.localeCompare(a.publication_date)).slice(0, limit)),
 
+  // The demo corpus has no weekly updates, so nothing is "new".
+  getNewPapers: () => respond([]),
+
   getPaper: (id) => respond(byId.get(id) ?? null),
 
   search: (query, limit = 20) => {

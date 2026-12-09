@@ -43,6 +43,10 @@ export interface Paper extends PaperMetadata {
 }
 
 export interface CorpusStats {
+  /** when the corpus was last imported (ISO timestamp); absent for the demo corpus */
+  updated_at?: string | null;
+  /** papers the last import added that weren't in the previous corpus */
+  new_papers?: number | null;
   papers: number;
   countries: number;
   topics: number;
@@ -279,7 +283,13 @@ export interface Taxonomy {
   countries: { id: string; name: string; flag: string }[];
 }
 
-export interface AskRequest { question: string; paper_id?: string; top_k?: number }
+export interface AskRequest {
+  question: string; paper_id?: string; top_k?: number;
+  /** optional filters: answer only from papers matching all of them */
+  year_from?: number; year_to?: number; country?: string[]; topic?: string[];
+}
+
+export interface AskTimeframe { start: string; end: string; label: string; papers: number }
 
 export interface AskSource {
   /** citation number used in the answer, [n] */
@@ -303,6 +313,10 @@ export interface AskResponse {
   /** e.g. "extractive" or "anthropic:claude-opus-5-5" */
   provider: string;
   retrieval: "lexical" | "lsa" | "neural";
+  /** set when the question named a time window ("last week", "since 2024") */
+  timeframe?: AskTimeframe | null;
+  /** caveat shown with the answer */
+  notice?: string | null;
 }
 
 export interface MissionSummary { id: string; name: string; paper_count: number; countries: number; top_topics: string[] }

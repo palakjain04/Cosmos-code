@@ -49,6 +49,8 @@ class YearCount(BaseModel):
 
 
 class CorpusStats(BaseModel):
+    updated_at: Optional[str] = None   # when the corpus was last imported (manifest.json)
+    new_papers: Optional[int] = None   # papers added by the last import that weren't in the previous one
     papers: int
     countries: int
     topics: int
@@ -301,6 +303,18 @@ class AskRequest(BaseModel):
     question: str
     paper_id: Optional[str] = None  # scope the answer to one paper
     top_k: int = 6
+    # Optional filters: answer only from papers matching all of them
+    year_from: Optional[int] = None
+    year_to: Optional[int] = None
+    country: list[str] = []
+    topic: list[str] = []
+
+
+class TimeframeInfo(BaseModel):
+    start: str        # ISO date, inclusive
+    end: str
+    label: str        # "the last 7 days"
+    papers: int       # corpus papers published in the window (after any filters)
 
 
 class Source(BaseModel):
@@ -326,6 +340,8 @@ class AskResponse(BaseModel):
     grounding: Grounding
     provider: str              # e.g. "extractive" or "anthropic:claude-opus-5-5"
     retrieval: Literal["lexical", "lsa", "neural"]
+    timeframe: Optional[TimeframeInfo] = None  # set when the question named a time window
+    notice: Optional[str] = None               # caveat shown with the answer (e.g. coverage of recent weeks)
 
 
 class TaxonomyDomain(BaseModel):

@@ -15,6 +15,15 @@ const EXAMPLES = [
   "Which countries are leading research in spacecraft propulsion?",
   "What research connects robotics and planetary exploration?",
 ];
+/** Questions for the research assistant (answered with citations). */
+const ASK = [
+  "What's new in the last month?",
+  "How are geomagnetic storms forecast?",
+  "Space debris removal papers since 2024",
+  "What has Juno revealed about Jupiter?",
+];
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 function Hero() {
   return (
@@ -37,6 +46,15 @@ function Hero() {
             </Link>
           ))}
         </div>
+        <div className="mt-3 flex max-w-3xl flex-wrap items-center gap-2" aria-label="Ask the research assistant">
+          <span className="text-sm font-medium text-navy-500">Ask the assistant:</span>
+          {ASK.map((q) => (
+            <Link key={q} to={`/assistant?q=${encodeURIComponent(q)}`}
+              className="rounded-full bg-lavender-100 px-3 py-1.5 text-sm text-violet-600 transition hover:bg-lavender-200">
+              {q}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -55,6 +73,13 @@ function Stats() {
             <StatCard value={st.topics} label="Research topics" />
             <StatCard value={st.organizations} label="Organizations" />
             <StatCard value={st.missions} label="Missions" />
+            {st.updated_at && (
+              <p className="col-span-full text-sm text-navy-500">
+                Papers updated <span className="font-medium text-navy-700">{fmtDate(st.updated_at)}</span> from OpenAlex
+                {st.new_papers ? <> · <span className="tabular-nums">{st.new_papers.toLocaleString()}</span> papers added in that update</> : null}
+                {" "}· refreshed every Sunday
+              </p>
+            )}
           </div>
         )}
       </AsyncView>
@@ -126,6 +151,19 @@ function Global() {
   );
 }
 
+function NewThisWeek() {
+  const s = useAsync(() => Promise.all([api.getNewPapers(30, 6), api.getStats()]), []);
+  if (s.status === "ready" && s.data[0].length === 0) return null; // demo corpus, or nothing new this time
+  return (
+    <section className="container-cosmos mt-20">
+      <SectionHeader eyebrow="New in COSMOS" title="Added in the latest weekly update"
+        description="Papers published in the last 30 days that the latest update brought in. OpenAlex adds papers with some delay, so the newest weeks fill in over time."
+        action={<Link to={`/assistant?q=${encodeURIComponent("What's new in the last month?")}`} className="text-sm font-medium text-violet-600 hover:underline">Ask what's new →</Link>} />
+      <AsyncView state={s}>{([ps]) => <div className="grid gap-4 lg:grid-cols-2">{ps.map((p) => <PaperCard key={p.paper_id} paper={p} />)}</div>}</AsyncView>
+    </section>
+  );
+}
+
 function Recent() {
   const s = useAsync(() => api.getRecentPapers(4), []);
   return (
@@ -142,6 +180,7 @@ export function ExplorePage() {
     <>
       <Hero />
       <Stats />
+      <NewThisWeek />
       <Signals />
       <Constellation />
       <Domains />

@@ -23,10 +23,10 @@ from pathlib import Path
 from ..config import ROOT
 from .convert import work_to_row
 from .lexicon import EXTRA_TOPICS
+from .quality import reject_reason
 from .openalex import SUBFIELDS, TRUSTED_SUBFIELDS, OpenAlexClient, rebuild_abstract
 from .tagger import tag
 
-NOT_RESEARCH = re.compile(r"^MPEC \d{4}")  # Minor Planet Electronic Circulars: notices, not papers
 DEFAULT_TAXONOMY = ROOT / "data" / "mock" / "taxonomy.json"
 
 
@@ -77,8 +77,8 @@ def main(argv: list[str] | None = None) -> int:
             if not title or len(abstract) < 100:
                 stats["no usable abstract"] += 1
                 continue
-            if NOT_RESEARCH.match(title):
-                stats["not a research paper"] += 1
+            if reason := reject_reason(title, abstract):
+                stats[reason] += 1
                 continue
             tags = tag(title, abstract, trusted=subfield in TRUSTED_SUBFIELDS)
             if not tags.is_space:

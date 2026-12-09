@@ -9,6 +9,7 @@ import { ComingSoonPage } from "./pages/ComingSoonPage";
 import { EntityPage } from "./pages/EntityPage";
 import { CountriesIndexPage, MissionsIndexPage, TopicsIndexPage } from "./pages/IndexPages";
 import { ExplorePage } from "./pages/ExplorePage";
+import { LibraryPage } from "./pages/LibraryPage";
 import { OpportunitiesPage } from "./pages/OpportunitiesPage";
 import { PaperPage } from "./pages/PaperPage";
 import { PapersPage } from "./pages/PapersPage";
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
       { path: "/trends", element: <TrendsPage /> },
       { path: "/opportunities", element: <OpportunitiesPage /> },
       { path: "/assistant", element: <AssistantPage /> },
+      { path: "/library", element: <LibraryPage /> },
       { path: "*", element: soon("Lost in space", "404") },
     ],
   },

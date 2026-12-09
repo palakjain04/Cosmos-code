@@ -16,6 +16,8 @@ export interface DataSource {
   getEmerging(limit?: number): Promise<EmergingSignal[]>;
   getCountries(): Promise<CountrySummary[]>;
   getRecentPapers(limit?: number): Promise<Paper[]>;
+  /** Papers published in the last `days` days that the latest weekly update added. */
+  getNewPapers(days?: number, limit?: number): Promise<Paper[]>;
   getPaper(id: string): Promise<Paper | null>;
   search(query: string, limit?: number): Promise<SearchResponse>;
   queryPapers(q: PaperQuery): Promise<Page<PaperRow>>;

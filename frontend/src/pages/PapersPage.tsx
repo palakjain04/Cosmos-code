@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FilterPanel } from "../components/tables/FilterPanel";
-import { COLUMNS, ResearchTable, toCsv } from "../components/tables/ResearchTable";
+import { COLUMNS, ResearchTable } from "../components/tables/ResearchTable";
+import { ExportButtons, SaveSearchButton } from "../components/ui/LibraryButtons";
 import { AsyncView, Chip, EmptyState } from "../components/ui/primitives";
 import { CosmicLoader } from "../components/cosmic/OrbitalDecoration";
 import { useAsync } from "../hooks/useAsync";
 import { api, DATA_MODE } from "../services";
-import type { FacetKey, PaperQuery, PaperSortKey } from "../types";
+import type { FacetKey, Paper, PaperQuery, PaperSortKey } from "../types";
+
+const EXPORT_MAX = 1000;
 
 const MULTI: FacetKey[] = ["country", "topic", "mission", "organization", "technology", "method"];
 const PAGE_SIZES = [10, 25, 50, 100];
@@ -70,19 +73,24 @@ export function PapersPage() {
   const cols = COLUMNS.filter((c) => visible.includes(c.id));
   const activeChips = MULTI.flatMap((k) => (query[k] as string[] | undefined ?? []).map((v) => ({ k, v })));
 
-  const exportCsv = () => {
-    if (result.status !== "ready") return;
-    const blob = new Blob([toCsv(result.data.items, cols)], { type: "text/csv" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `cosmos-papers-page${query.page}.csv` });
-    a.click();
-    URL.revokeObjectURL(a.href);
+  /** Every matching paper (up to EXPORT_MAX), in the table's current order. */
+  const loadAll = async (): Promise<Paper[]> => {
+    const out: Paper[] = [];
+    for (let page = 1; out.length < EXPORT_MAX; page++) {
+      const r = await api.queryPapers({ ...query, page, page_size: 200 });
+      out.push(...r.items.map((x) => x.paper));
+      if (page * 200 >= r.total) break;
+    }
+    return out.slice(0, EXPORT_MAX);
   };
+  const filterLabel = [query.q && `“${query.q}”`, ...activeChips.map((c) => c.v),
+    (query.year_from || query.year_to) && `${query.year_from ?? "…"}–${query.year_to ?? "…"}`].filter(Boolean).join(" · ") || "All papers";
 
   return (
     <div className="container-cosmos py-10">
       <p className="eyebrow">Research explorer</p>
       <h1 className="mt-1 text-3xl font-semibold">Papers</h1>
-      <p className="mt-2 max-w-2xl text-navy-500">Filter, sort and inspect the corpus. Every view is linkable — the URL holds your filters.</p>
+      <p className="mt-2 max-w-2xl text-navy-500">Filter, sort and inspect the corpus. Every view is linkable — the URL holds your filters. Exports include every matching paper (up to {EXPORT_MAX.toLocaleString()}).</p>
       {DATA_MODE === "mock" && <p className="mt-2 text-xs text-navy-500">Demo mode: rows are synthetic records, not real papers.</p>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[16rem_1fr]">
@@ -111,10 +119,8 @@ export function PapersPage() {
                 ))}
               </div>
             </details>
-            <button type="button" onClick={exportCsv} disabled={result.status !== "ready"}
-              className="h-10 rounded-full bg-violet-500 px-4 text-sm font-medium text-white hover:bg-violet-600 disabled:opacity-50">
-              Export CSV
-            </button>
+            <ExportButtons load={loadAll} name="cosmos-papers" disabled={result.status !== "ready" || result.data.total === 0} />
+            <SaveSearchButton label={filterLabel} kind="papers" />
           </div>
 
           {activeChips.length > 0 && (

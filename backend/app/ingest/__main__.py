@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     a.out.mkdir(parents=True, exist_ok=True)
+    changes = diff_previous(a.out / "papers.json", [p.paper_id for p in papers])
     papers_json = json.dumps([p.model_dump() for p in papers], ensure_ascii=False)
     (a.out / "papers.json").write_text(papers_json, encoding="utf-8")
     (a.out / "taxonomy.json").write_text(json.dumps(tax, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -74,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source_file": a.input.name, "papers": len(papers), "synthetic": a.synthetic,
         "papers_sha256": hashlib.sha256(papers_json.encode("utf-8")).hexdigest(),
-        "embeddings": None, "report": report.to_dict(),
+        "embeddings": None, "report": report.to_dict(), "changes": changes,
     }
     for stale in ("embeddings.npy", "embeddings.json"):
         (a.out / stale).unlink(missing_ok=True)
@@ -86,6 +87,18 @@ def main(argv: list[str] | None = None) -> int:
     (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nWrote {len(papers)} papers to {a.out}. Start the API with DATA_MODE=production.", file=sys.stderr)
     return 0
+
+
+def diff_previous(old_path: Path, new_ids: list[str]) -> dict | None:
+    """Which papers this import adds compared with the corpus it replaces (for "new this week")."""
+    if not old_path.exists():
+        return None
+    try:
+        old_ids = {p["paper_id"] for p in json.loads(old_path.read_text(encoding="utf-8"))}
+    except (ValueError, KeyError, TypeError):
+        return None
+    added = [i for i in new_ids if i not in old_ids]
+    return {"previous_papers": len(old_ids), "added": added, "removed": len(old_ids - set(new_ids))}
 
 
 if __name__ == "__main__":

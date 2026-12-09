@@ -214,6 +214,23 @@ Vercel redeploys on that push. If any step fails (tests, OpenAlex budget, fewer 
 committed and the site keeps last week's corpus. Run it by hand from the repo's **Actions** tab
 ("Weekly corpus update" → **Run workflow**). To update locally instead: `scripts/weekly_update.ps1`.
 
+### Using COSMOS day to day
+
+- **Time questions in the assistant:** "what's new last week?", "Mars papers since 2025", "in 2021". The question is
+  limited to papers published in that window (`app/rag/timeframe.py`); with no subject left, the newest papers are listed.
+  Recent windows carry a notice: the corpus is a sample and OpenAlex indexes new papers with a delay.
+- **Assistant filters:** year range, country and topic (`/ask` accepts `year_from`, `year_to`, `country[]`, `topic[]`).
+- **Home page:** when the corpus was updated, and "Added in the latest weekly update" (`/papers/new`: papers the last
+  import added that were published in the last 30 days; the import records added ids in `manifest.json` → `changes`).
+- **Paper pages:** open-access link, OpenAlex record, Google Scholar, copy APA / BibTeX, save to reading list.
+- **Library** (`/library`): reading list and saved searches, stored in the browser only (localStorage).
+- **Export:** CSV or BibTeX from search results, the Papers table (every match, up to 1,000) and the reading list.
+- **Quality filters in the collector** (`app/collect/quality.py`): drops observation logs, supplementary-file records,
+  non-English abstracts and abstracts that share no words with their title (usually attached to the wrong record).
+- **Weekly email digest** (`python -m app.digest`): new papers matching `digest.json` (topics / keywords). The workflow
+  emails it once these repository secrets exist: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` (optional
+  `SMTP_PORT`, `DIGEST_FROM`; repository variable `COSMOS_URL` for links to your site). Without them the step only logs.
+
 ## Connecting the real corpus (stage 11)
 
 **1. Import your processed export.** CSV, JSONL, JSON and Parquet are supported; Parquet also needs `pip install pyarrow`. Run from `backend/`, and do a dry run first: it prints the validation report and writes nothing.

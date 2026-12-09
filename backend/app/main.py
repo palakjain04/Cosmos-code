@@ -197,6 +197,12 @@ def papers(
     return s.analytics.query_papers(rows, sort, order, page, page_size, bool(q and q.strip()))
 
 
+@app.get("/papers/new", response_model=list[Paper])
+def new_papers(days: int = Query(30, ge=1, le=365), limit: int = Query(8, le=50), s: State = Depends(st)):
+    """Papers published in the last `days` days that the latest weekly update added."""
+    return s.analytics.new_papers(days, limit)
+
+
 @app.get("/papers/recent", response_model=list[Paper])
 def recent(limit: int = Query(6, le=50), s: State = Depends(st)):
     return s.analytics.recent(limit)
@@ -245,6 +251,11 @@ def ask(req: AskRequest, s: State = Depends(st)):
     if not q or len(q) > 1000:
         raise HTTPException(422, "Question must be 1-1000 characters")
     try:
-        return s.assistant.ask(q, req.paper_id, max(1, min(req.top_k, 10)))
+        kw = dict(year_from=req.year_from, year_to=req.year_to, country=req.country, topic=req.topic)
+        allowed = None
+        if any(kw.values()) and req.paper_id is None:
+            keep = {id(p) for p in s.analytics.filter(s.corpus.papers, **kw)}
+            allowed = {i for i, p in enumerate(s.corpus.papers) if id(p) in keep}
+        return s.assistant.ask(q, req.paper_id, max(1, min(req.top_k, 10)), allowed)
     except KeyError:
         raise HTTPException(404, "Paper not found")

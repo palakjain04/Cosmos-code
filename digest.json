@@ -1,0 +1,6 @@
+{
+  "_help": "Weekly email digest interests. Leave topics and keywords empty to get every new paper. Topic names must match COSMOS topics (see the Topics page).",
+  "topics": [],
+  "keywords": [],
+  "days": 14
+}

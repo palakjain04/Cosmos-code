@@ -14,6 +14,7 @@ const NAV = [
   { to: "/papers", label: "Papers" },
   { to: "/opportunities", label: "Opportunities" },
   { to: "/assistant", label: "Assistant" },
+  { to: "/library", label: "Library" },
 ];
 
 function Logo() {

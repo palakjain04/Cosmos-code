@@ -64,7 +64,9 @@ class Analytics:
     @lru_cache(maxsize=1)
     def stats(self) -> CorpusStats:
         ps = self.c.papers
+        added = self.c.added_ids
         return CorpusStats(
+            updated_at=self.c.updated_at, new_papers=None if added is None else sum(1 for p in ps if p.paper_id in added),
             papers=len(ps), countries=len({p.country for p in ps if p.country}), topics=len(self.c.all_topics),
             organizations=len({o for p in ps for o in p.organizations}), missions=len(self.c.all_missions),
             year_range=(self.c.years[0], self.c.years[-1]),
@@ -117,6 +119,18 @@ class Analytics:
             out.append(MissionSummary(id=slug(m), name=m, paper_count=len(ps), countries=len({p.country for p in ps}),
                                       top_topics=[r.value for r in self.rank(t for p in ps for t in p.derived.topics)[:3]]))
         return sorted(out, key=lambda x: -x.paper_count)
+
+    def new_papers(self, days: int, limit: int, today: Optional[str] = None) -> list[Paper]:
+        """Newly published papers: added by the last weekly import (when recorded) and published in the
+        last `days` days. The corpus is a re-drawn random sample, so the import also adds older papers;
+        those are not "new" and are left out."""
+        from datetime import date, timedelta
+        cutoff = ((date.fromisoformat(today) if today else date.today()) - timedelta(days=days)).isoformat()
+        end = today or date.today().isoformat()
+        added = self.c.added_ids
+        ps = [p for p in self.c.papers if cutoff <= p.publication_date[:10] <= end
+              and (added is None or p.paper_id in added)]
+        return sorted(ps, key=lambda p: p.publication_date, reverse=True)[:limit]
 
     def recent(self, limit: int) -> list[Paper]:
         return sorted(self.c.papers, key=lambda p: p.publication_date, reverse=True)[:limit]

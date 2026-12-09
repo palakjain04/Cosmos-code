@@ -19,6 +19,7 @@ class Corpus:
     papers: list[Paper]
     domains: list[dict]    # {id, name, icon?, topics[]}
     countries: list[dict]  # {id, name, flag}
+    manifest: dict | None = None  # data/processed/manifest.json (when the corpus was imported, what changed)
 
     @classmethod
     def load(cls, data_dir: Path) -> "Corpus":
@@ -30,7 +31,19 @@ class Corpus:
             )
         papers = [Paper.model_validate(p) for p in json.loads(papers_path.read_text(encoding="utf-8"))]
         tax = json.loads(tax_path.read_text(encoding="utf-8"))
-        return cls(papers=papers, domains=tax["domains"], countries=tax["countries"])
+        man_path = data_dir / "manifest.json"
+        manifest = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else None
+        return cls(papers=papers, domains=tax["domains"], countries=tax["countries"], manifest=manifest)
+
+    @property
+    def updated_at(self) -> str | None:
+        return (self.manifest or {}).get("created_at")
+
+    @cached_property
+    def added_ids(self) -> set[str] | None:
+        """Paper ids the last import added (None when it wasn't recorded, e.g. the first import)."""
+        changes = (self.manifest or {}).get("changes")
+        return set(changes["added"]) if changes else None
 
     @cached_property
     def by_id(self) -> dict[str, Paper]:

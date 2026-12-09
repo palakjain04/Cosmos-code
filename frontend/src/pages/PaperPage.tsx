@@ -4,6 +4,7 @@ import { PaperAsk } from "../components/assistant/PaperAsk";
 import { KnowledgeMap } from "../components/paper/KnowledgeMap";
 import { Recommendations } from "../components/paper/Recommendations";
 import { AsyncView, Chip, EmptyState, GlassCard, SectionHeader } from "../components/ui/primitives";
+import { CopyCitation, SavePaperButton } from "../components/ui/LibraryButtons";
 import { useTaxonomy } from "../hooks/useTaxonomy";
 import { slug } from "../lib/slug";
 import { useAsync } from "../hooks/useAsync";
@@ -56,8 +57,13 @@ function Header({ p }: { p: Paper }) {
         {doiHref
           ? <a href={doiHref} target="_blank" rel="noreferrer" className="rounded-full bg-violet-500 px-4 py-1.5 font-medium text-white hover:bg-violet-600">DOI: {p.doi}</a>
           : <span className="rounded-full bg-white/60 px-4 py-1.5 text-navy-500">No DOI available</span>}
-        {p.open_access_url && <a href={p.open_access_url} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Open-access PDF</a>}
-        {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Source</a>}
+        {p.open_access_url && <a href={p.open_access_url} target="_blank" rel="noreferrer" className="rounded-full bg-mint-100 px-4 py-1.5 font-medium text-navy-900 hover:bg-mint-200">Read free (open access)</a>}
+        {p.doi && <a href={`https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}`} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Find on Google Scholar</a>}
+        {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">{p.source_url.includes("openalex.org") ? "OpenAlex record" : "Source"}</a>}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <SavePaperButton paper={p} />
+        <CopyCitation paper={p} />
       </div>
     </header>
   );

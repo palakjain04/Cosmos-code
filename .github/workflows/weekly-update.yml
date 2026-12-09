@@ -63,3 +63,15 @@ jobs:
           papers=$(python -c "import json;print(json.load(open('data/processed/manifest.json'))['papers'])")
           git commit -m "Weekly corpus update: $papers papers ($(date -u +%F))"
           git push
+
+      - name: Email the weekly digest
+        # Skipped quietly (with a note in the log) until the SMTP_* and DIGEST_TO secrets are set.
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          DIGEST_FROM: ${{ secrets.DIGEST_FROM }}
+          COSMOS_URL: ${{ vars.COSMOS_URL }}
+        run: python -m app.digest --send

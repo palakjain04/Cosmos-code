@@ -1,13 +1,13 @@
 {
-  "created_at": "2026-12-09T17:21:16+00:00",
-  "source_file": "openalex_export.new.jsonl",
-  "papers": 10214,
+  "created_at": "2026-12-09T18:02:22+00:00",
+  "source_file": "openalex_export.jsonl",
+  "papers": 10116,
   "synthetic": false,
-  "papers_sha256": "2443beba9d985ea684e896c607b48a6b7533f79d492ad34b90b97de5bdfc5272",
+  "papers_sha256": "8485f3c765419dbeb5ab76fad5663749727ad5cb492279cf747451ab43cd48e0",
   "embeddings": null,
   "report": {
-    "rows_in": 10256,
-    "papers_out": 10214,
+    "rows_in": 10158,
+    "papers_out": 10116,
     "skipped": {},
     "duplicates_removed": 42,
     "year_range": [
@@ -40,16 +40,21 @@
     },
     "missing_pct": {
       "authors": 0.3,
-      "country": 15.1,
-      "doi": 8.5,
-      "methods": 87.6,
-      "missions": 78.5,
-      "organizations": 15.1,
-      "technologies": 90.0
+      "country": 14.7,
+      "doi": 8.2,
+      "methods": 77.1,
+      "missions": 74.5,
+      "organizations": 14.7,
+      "technologies": 80.1
     },
     "countries_without_iso_code": {
       "SZ": 1
     },
     "topics_outside_taxonomy": {}
+  },
+  "changes": {
+    "previous_papers": 10214,
+    "added": [],
+    "removed": 98
   }
 }

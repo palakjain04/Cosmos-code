@@ -135,6 +135,22 @@ METHODS: dict[str, list[str]] = {
     "Evolutionary Optimization": [r"genetic algorithms?", r"evolutionary algorithms?", r"particle swarm optimi[sz]ation"],
     "Bayesian Inference": [r"\bbayesian\b"],
     "Spectroscopy": [r"\bspectroscop", r"\bspectromet"],
+    # Space-science methods (most of the corpus is space physics and planetary science)
+    "Neural Networks": [r"neural networks?"],
+    "MHD Simulation": [r"magnetohydrodynamic", r"\bMHD\b"],
+    "Particle-in-Cell Simulation": [r"particle-in-cell", r"\bPIC simulations?"],
+    "Hybrid Plasma Simulation": [r"hybrid (kinetic )?simulations?"],
+    "N-body Simulation": [r"n-body"],
+    "Radiative Transfer Modeling": [r"radiative transfer"],
+    "Ray Tracing": [r"ray[- ]tracing"],
+    "Superposed Epoch Analysis": [r"superposed epoch"],
+    "Wavelet Analysis": [r"wavelet"],
+    "Isotope Analysis": [r"isotop(e|ic) (analys|ratio|composition|signature|measurement)", r"\bisotopic"],
+    "Electron Microscopy": [r"electron microscop", r"\bTEM\b", r"electron microprobe"],
+    "X-ray Diffraction": [r"x-ray diffraction", r"\bXRD\b"],
+    "Laboratory Experiments": [r"laboratory experiments?", r"laboratory simulations? of"],
+    "Statistical Survey": [r"statistical (study|survey|analysis) of"],
+    "Empirical Modeling": [r"empirical model"],
 }
 
 TECHNOLOGIES: dict[str, list[str]] = {
@@ -156,6 +172,21 @@ TECHNOLOGIES: dict[str, list[str]] = {
     "FPGAs": [r"\bFPGAs?\b"],
     "Radioisotope Power": [r"radioisotope", r"\bRTGs?\b"],
     "Hyperspectral Imaging": [r"\bhyperspectral"],
+    # Space-science instruments
+    "Magnetometers": [r"magnetometers?"],
+    "Ionosondes": [r"ionosondes?", r"digisondes?"],
+    "Incoherent Scatter Radar": [r"incoherent scatter radars?", r"\bEISCAT\b"],
+    "SuperDARN Radars": [r"\bSuperDARN\b"],
+    "All-Sky Imagers": [r"all-sky (imager|camera)s?"],
+    "Langmuir Probes": [r"langmuir probes?"],
+    "Particle Detectors": [r"(particle|electron|ion|neutron) (detector|spectrometer)s?"],
+    "Coronagraphs": [r"coronagraphs?"],
+    "Seismometers": [r"seismometers?"],
+    "Ground-Penetrating Radar": [r"ground[- ]penetrating radar", r"subsurface (sounding )?radar"],
+    "Rovers": [r"\brovers?\b"],
+    "Small Satellites": [r"\bsmall ?satellites?", r"\bmicro-?satellites?", r"\bsmallsats?\b"],
+    "Riometers": [r"riometers?"],
+    "VLF Receivers": [r"\bVLF (receiver|transmitter|signal|wave)s?"],
 }
 
 # Real missions and programmes. Ambiguous names need a context word (e.g. "Dawn mission").
@@ -207,6 +238,22 @@ MISSIONS: dict[str, list[str]] = {
     "Van Allen Probes": [r"van allen probes"],
     "Magnetospheric Multiscale": [r"magnetospheric multiscale"],
     "THEMIS": [r"\bTHEMIS\b"],
+    "Swarm": [r"\bswarm (satellite|mission|constellation|spacecraft)s?", r"\bSwarm [ABC]\b"],
+    "Cluster": [r"\bcluster (mission|spacecraft|satellites?|observations)"],
+    "Lunar Reconnaissance Orbiter": [r"lunar reconnaissance orbiter", r"\bLRO\b"],
+    "Mars Reconnaissance Orbiter": [r"mars reconnaissance orbiter", r"\bMRO\b", r"\bHiRISE\b", r"\bCRISM\b"],
+    "STEREO": [r"\bSTEREO(-A|-B| A| B)\b", r"\bSTEREO (spacecraft|mission|observations)"],
+    "Advanced Composition Explorer": [r"advanced composition explorer", r"\bACE (spacecraft|satellite|data|observations)"],
+    "Wind": [r"\bwind (spacecraft|satellite|mission)\b"],
+    "Arase (ERG)": [r"\barase\b", r"\bERG (satellite|spacecraft|mission)"],
+    "GOLD": [r"\bGOLD (mission|instrument|observations)", r"global-scale observations of the limb and disk"],
+    "ICON": [r"\bICON (mission|satellite|spacecraft|observations)", r"ionospheric connection explorer"],
+    "FORMOSAT / COSMIC": [r"\bCOSMIC(-2)?\b", r"\bFORMOSAT"],
+    "Hinode": [r"\bhinode\b"],
+    "Mars Odyssey": [r"mars odyssey"],
+    "Zhurong": [r"\bzhurong\b"],
+    "Venus Express": [r"venus express"],
+    "Akatsuki": [r"\bakatsuki\b"],
 }
 
 # Topics this lexicon adds to the default taxonomy, with the domain each belongs to.
@@ -217,4 +264,10 @@ CASE_SENSITIVE = {r"\bDART (mission|spacecraft|impact)", r"\bISS\b", r"\bSOHO\b"
                   r"\bJUICE (mission|spacecraft)", r"\bMAVEN\b", r"\bGRACE(-FO)?\b", r"\bTHEMIS\b", r"\bSAR\b",
                   r"\bSEUs?\b", r"\bCMEs?\b", r"\bNEOs?\b", r"\bDSN\b", r"\bMPC\b", r"\bFEM\b", r"\bFEA\b",
                   r"\bCFD\b", r"\bCNNs?\b", r"\bLSTM\b", r"\bRTGs?\b", r"\bECLSS\b", r"\bISRU\b", r"\bFDIR\b",
-                  r"\bMODIS\b", r"\bJ2\b", r"\bGNSS\b", r"\bGPS\b", r"\bFPGAs?\b", r"\bJWST\b", r"\bK2 mission"}
+                  r"\bMODIS\b", r"\bJ2\b", r"\bGNSS\b", r"\bGPS\b", r"\bFPGAs?\b", r"\bJWST\b", r"\bK2 mission",
+                  r"\bXRD\b", r"\bTEM\b", r"\bEISCAT\b", r"\bSuperDARN\b", r"\bLRO\b", r"\bMRO\b", r"\bHiRISE\b",
+                  r"\bCRISM\b", r"\bSTEREO(-A|-B| A| B)\b", r"\bSTEREO (spacecraft|mission|observations)",
+                  r"\bACE (spacecraft|satellite|data|observations)", r"\bERG (satellite|spacecraft|mission)",
+                  r"\bGOLD (mission|instrument|observations)", r"\bICON (mission|satellite|spacecraft|observations)",
+                  r"\bCOSMIC(-2)?\b", r"\bMHD\b", r"\bPIC simulations?", r"\bVLF (receiver|transmitter|signal|wave)s?",
+                  r"\bSwarm [ABC]\b"}

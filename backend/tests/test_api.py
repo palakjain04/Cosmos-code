@@ -231,3 +231,29 @@ def test_vectors_saved_embeddings_without_model_fall_back(tmp_path):
     import pytest as _pt
     with _pt.raises(RuntimeError, match="rows"):
         setup_vectors(papers, tmp_path, "lsa", "x", [p.abstract for p in papers])
+
+
+def test_ask_lists_newest_papers_for_a_time_window(client):
+    r = client.post("/ask", json={"question": "What has been published since 2020?"}).json()
+    assert r["timeframe"]["label"] == "2020 onwards" and r["provider"] == "listing"
+    dates = [s["paper"]["publication_date"] for s in r["sources"]]
+    assert dates == sorted(dates, reverse=True) and all(d >= "2020-01-01" for d in dates)
+    assert r["status"] == "answered" and r["cited"]
+
+
+def test_ask_with_topic_and_time_window_searches_inside_the_window(client):
+    r = client.post("/ask", json={"question": "spacecraft navigation papers in 2022"}).json()
+    assert r["timeframe"]["start"] == "2022-01-01"
+    assert all(s["paper"]["publication_year"] == 2022 for s in r["sources"])
+
+
+def test_ask_respects_filters(client):
+    country = client.get("/countries").json()[0]["name"]
+    r = client.post("/ask", json={"question": "How is computer vision used for spacecraft navigation?",
+                                  "country": [country]}).json()
+    assert all(s["paper"]["country"] == country for s in r["sources"])
+
+
+def test_stats_and_new_papers_endpoint(client):
+    assert "updated_at" in client.get("/stats").json()
+    assert client.get("/papers/new", params={"days": 30}).status_code == 200

@@ -25,6 +25,7 @@ export const httpAdapter: DataSource = {
   getEmerging: (limit = 6) => get(`/trends/emerging?limit=${limit}`),
   getCountries: () => get("/countries"),
   getRecentPapers: (limit = 6) => get(`/papers/recent?limit=${limit}`),
+  getNewPapers: (days = 30, limit = 6) => get(`/papers/new?days=${days}&limit=${limit}`),
   getPaper: (id) => getOrNull(`/papers/${encodeURIComponent(id)}`),
   search: (query, limit = 20) => get(`/search?q=${encodeURIComponent(query)}&limit=${limit}`),
   queryPapers: (q) => {
