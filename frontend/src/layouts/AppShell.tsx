@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { CosmicBackground } from "../components/cosmic/CosmicBackground";
 import { useAsync } from "../hooks/useAsync";
+import { useSkyTheme } from "../hooks/useSkyTheme";
 import { api } from "../services";
 
 const NAV = [
@@ -16,6 +17,19 @@ const NAV = [
   { to: "/assistant", label: "Assistant" },
   { to: "/library", label: "Library" },
 ];
+
+function SkyToggle() {
+  const { mode, night, cycle } = useSkyTheme();
+  const label = mode === "auto" ? `Automatic (${night ? "night" : "day"} now)` : night ? "Night sky" : "Day sky";
+  return (
+    <button type="button" onClick={cycle} title={`${label}. Click to change.`}
+      aria-label={`Theme: ${label}. Click to change.`}
+      className="flex items-center gap-1.5 rounded-full bg-white/60 px-2.5 py-1.5 text-sm text-navy-700 transition hover:bg-white">
+      <span aria-hidden className="text-base leading-none">{night ? "🌙" : "☀️"}</span>
+      <span className="hidden text-xs sm:inline">{mode === "auto" ? "Auto" : night ? "Night" : "Day"}</span>
+    </button>
+  );
+}
 
 function Logo() {
   return (
@@ -46,6 +60,7 @@ export function AppShell() {
             {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={linkCls}>{n.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2">
+            <SkyToggle />
             {stats.status === "ready" && stats.data.synthetic && (
               <span title="Synthetic demo records — not real research" className="rounded-full bg-blush-100 px-2.5 py-1 text-xs font-semibold text-navy-700">Demo data</span>
             )}

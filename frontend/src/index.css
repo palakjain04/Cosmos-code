@@ -2,18 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The palette, as RGB channels so Tailwind opacity modifiers (bg-white/60) keep working.
+   Day: pastel dawn. Night (html.night): the same hues as a deep-indigo sky. */
 @layer base {
-  html { @apply bg-cream text-navy-900 antialiased; }
+  :root {
+    --c-white: 255 255 255;
+    --c-cream: 251 248 243;
+    --c-lavender-50: 246 243 253;  --c-lavender-100: 236 230 251; --c-lavender-200: 217 206 245;
+    --c-lavender-300: 191 174 234; --c-lavender-400: 160 141 217;
+    --c-dusty-100: 228 236 246; --c-dusty-200: 199 214 234; --c-dusty-300: 159 183 214; --c-dusty-400: 120 149 191;
+    --c-blush-100: 251 232 238; --c-blush-200: 245 207 219; --c-blush-300: 234 169 190;
+    --c-mint-100: 227 245 238; --c-mint-200: 196 234 219; --c-mint-300: 148 213 188;
+    --c-violet-500: 122 104 184; --c-violet-600: 95 79 156;
+    --c-navy-500: 74 83 120; --c-navy-700: 45 51 84; --c-navy-900: 29 33 64;
+    --star: 122 104 184;
+    --glass-shadow: 0 8px 32px -12px rgba(77, 72, 140, 0.18);
+    color-scheme: light;
+  }
+  html.night {
+    --c-white: 33 34 72;          /* surfaces: soft indigo glass */
+    --c-cream: 14 15 38;          /* page: midnight */
+    --c-lavender-50: 27 27 60;  --c-lavender-100: 44 40 88;  --c-lavender-200: 62 55 115;
+    --c-lavender-300: 120 105 190; --c-lavender-400: 150 134 220;
+    --c-dusty-100: 30 40 74; --c-dusty-200: 45 61 102; --c-dusty-300: 95 124 171; --c-dusty-400: 138 166 214;
+    --c-blush-100: 60 36 70; --c-blush-200: 92 54 90; --c-blush-300: 222 146 178;
+    --c-mint-100: 22 58 58; --c-mint-200: 34 84 78; --c-mint-300: 108 194 163;
+    --c-violet-500: 182 166 245; --c-violet-600: 206 194 255;
+    --c-navy-500: 170 172 212; --c-navy-700: 214 210 240; --c-navy-900: 241 237 255;
+    --star: 255 250 235;
+    --glass-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+
+  html { @apply bg-cream text-navy-900 antialiased; transition: background-color .8s ease, color .8s ease; }
   body { @apply font-sans min-h-screen; }
   h1, h2, h3 { @apply font-display tracking-tight; }
   :focus-visible { @apply outline-none ring-2 ring-violet-500 ring-offset-2 ring-offset-cream rounded-md; }
 }
 
 @layer components {
-  .glass { @apply bg-white/60 backdrop-blur-md border border-white/70 shadow-glass rounded-2xl; }
+  .glass { @apply bg-white/60 backdrop-blur-md border border-white/70 rounded-2xl; box-shadow: var(--glass-shadow); }
+  html.night .glass { @apply bg-white/55 border-lavender-200/60; }
   .container-cosmos { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-violet-500; }
 }
+
+/* Charts and graphs draw with fixed pastel hex colours; at night, remap the light "paper" tones
+   (grid lines, rings, halos) so they glow softly instead of shining white on the dark sky. */
+html.night svg [stroke="#ece6fb"], html.night svg [stroke="#d9cef5"] { stroke: rgb(var(--c-lavender-200)); }
+html.night svg [fill="#ece6fb"] { fill: rgb(var(--c-lavender-100)); }
+html.night svg [stroke="white"] { stroke: rgb(var(--c-cream)); }
+html.night svg text[class*="stroke:#fbf8f3"] { stroke: rgb(var(--c-cream)) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

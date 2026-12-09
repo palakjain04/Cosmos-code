@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { useTaxonomy } from "../../hooks/useTaxonomy";
 import { slug } from "../../lib/slug";
+import { DomainArt } from "../cosmic/Illustrations";
 import type { EmergingSignal, Paper, RelevanceBreakdown } from "../../types";
 import { Chip, GlassCard, RelevanceBadge } from "../ui/primitives";
 import { ResearchTrend } from "./ResearchTrend";
@@ -25,8 +27,11 @@ export function EmergingTopicCard({ s }: { s: EmergingSignal }) {
 
 export function PaperCard({ paper, relevance, lexical }: { paper: Paper; relevance?: RelevanceBreakdown; lexical?: boolean }) {
   const venue = paper.journal ?? paper.conference;
+  const { domains } = useTaxonomy();
+  const domain = domains.find((d) => d.topics.includes(paper.derived.topics[0]))?.id;
   return (
     <GlassCard as="article" className="flex flex-col gap-4 p-5 sm:flex-row animate-rise">
+      <DomainArt domain={domain} className="hidden h-14 w-14 shrink-0 sm:block" />
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold leading-snug text-navy-900">
           <Link to={`/papers/${paper.paper_id}`} className="hover:text-violet-600">{paper.title}</Link>

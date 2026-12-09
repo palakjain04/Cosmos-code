@@ -1,3 +1,4 @@
+import { Telescope } from "../cosmic/Illustrations";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useCountUp } from "../../hooks/useAsync";
@@ -73,7 +74,7 @@ export function RelevanceBadge({ overall, semantic, keyword, topic, entity, lexi
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="flex flex-col items-center py-12 text-center">
-      <span aria-hidden className="mb-3 text-3xl">🔭</span>
+      <Telescope className="mb-3 h-16 w-16 animate-float" />
       <p className="font-medium text-navy-700">{title}</p>
       {hint && <p className="mt-1 text-sm text-navy-500">{hint}</p>}
     </div>

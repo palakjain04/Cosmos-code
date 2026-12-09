@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Pick day or night before the first paint (same rule as src/hooks/useSkyTheme.tsx), so there's no flash.
+      (function () {
+        var m = null; try { m = localStorage.getItem("cosmos.sky"); } catch (e) {}
+        var h = new Date().getHours();
+        if (m === "night" || (m !== "day" && (h >= 19 || h < 6))) document.documentElement.classList.add("night");
+      })();
+    </script>
     <title>COSMOS — Space Research Intelligence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />

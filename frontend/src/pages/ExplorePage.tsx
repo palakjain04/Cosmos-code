@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
+import { RingedPlanet } from "../components/cosmic/CosmicBackground";
+import { DomainArt } from "../components/cosmic/Illustrations";
 import { OrbitalDecoration } from "../components/cosmic/OrbitalDecoration";
 import { CountryTable } from "../components/research/CountryTable";
 import { EmergingTopicCard, PaperCard } from "../components/research/cards";
 import { TopicConstellation } from "../components/research/TopicConstellation";
 import { SearchBar } from "../components/ui/SearchBar";
 import { AsyncView, GlassCard, SectionHeader, StatCard } from "../components/ui/primitives";
-import { useTaxonomy } from "../hooks/useTaxonomy";
 import { useAsync } from "../hooks/useAsync";
 import { api } from "../services";
 
@@ -28,7 +29,12 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { d
 function Hero() {
   return (
     <section className="relative overflow-hidden pb-16 pt-16 sm:pt-24">
-      <OrbitalDecoration className="absolute -right-24 top-6 hidden h-[28rem] w-[28rem] opacity-80 md:block" />
+      <div aria-hidden className="absolute -right-24 top-6 hidden h-[28rem] w-[28rem] md:block">
+        <OrbitalDecoration className="absolute inset-0 opacity-80" />
+        <RingedPlanet className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 animate-float" />
+        <DomainArt domain="propulsion" className="absolute bottom-10 left-6 h-16 w-16 animate-float [animation-delay:-3s]" />
+        <DomainArt domain="spacecraft" className="absolute right-20 top-4 h-14 w-14 animate-float [animation-delay:-5s]" />
+      </div>
       <div className="container-cosmos relative">
         <p className="eyebrow animate-rise">Space Research Intelligence</p>
         <h1 className="mt-3 max-w-3xl animate-rise text-4xl font-bold leading-[1.05] text-navy-900 sm:text-6xl">
@@ -117,7 +123,6 @@ function Constellation() {
 
 function Domains() {
   const s = useAsync(() => api.getDomains(), []);
-  const { domainIcon } = useTaxonomy();
   return (
     <section className="container-cosmos mt-20">
       <SectionHeader eyebrow="Explore by domain" title="Areas of space research" />
@@ -127,7 +132,7 @@ function Domains() {
             {ds.map((d) => (
               <Link key={d.id} to={`/topics?domain=${d.id}`}
                 className="glass group p-4 transition hover:-translate-y-0.5 hover:bg-white/80">
-                <span aria-hidden className="text-2xl">{domainIcon(d.id)}</span>
+                <DomainArt domain={d.id} className="h-12 w-12 transition group-hover:scale-110" />
                 <p className="mt-2 font-semibold leading-tight text-navy-900 group-hover:text-violet-600">{d.name}</p>
                 <p className="mt-1 text-xs tabular-nums text-navy-500">{d.paper_count.toLocaleString()} papers · {d.topics.length} topics</p>
               </Link>
