@@ -32,8 +32,6 @@ function Hero() {
       <div aria-hidden className="absolute -right-24 top-6 hidden h-[28rem] w-[28rem] md:block">
         <OrbitalDecoration className="absolute inset-0 opacity-80" />
         <RingedPlanet className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 animate-float" />
-        <DomainArt domain="propulsion" className="absolute bottom-10 left-6 h-16 w-16 animate-float [animation-delay:-3s]" />
-        <DomainArt domain="spacecraft" className="absolute right-20 top-4 h-14 w-14 animate-float [animation-delay:-5s]" />
       </div>
       <div className="container-cosmos relative">
         <p className="eyebrow animate-rise">Space Research Intelligence</p>
