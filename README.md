@@ -206,6 +206,14 @@ The real data needed three topics beyond the original taxonomy: **Planetary Scie
 - No API key is needed. Keyless use shares $0.10 a day of budget per IP address. If you hit the limit, create a free key at openalex.org (it raises the budget tenfold) and set `OPENALEX_API_KEY` before running the collector.
 - Downloaded pages are cached in `data/raw/openalex/` (ignored by git), so re-running with the same `--seed` is free. Use a new `--seed` for a new sample.
 
+### Weekly automatic update
+
+`.github/workflows/weekly-update.yml` runs every Sunday at 03:00 UTC on GitHub Actions. It runs the tests, draws a
+fresh OpenAlex sample (`python -m app.collect --fresh`), imports it, and commits `data/processed/` to `main`.
+Vercel redeploys on that push. If any step fails (tests, OpenAlex budget, fewer than 5,000 papers), nothing is
+committed and the site keeps last week's corpus. Run it by hand from the repo's **Actions** tab
+("Weekly corpus update" → **Run workflow**). To update locally instead: `scripts/weekly_update.ps1`.
+
 ## Connecting the real corpus (stage 11)
 
 **1. Import your processed export.** CSV, JSONL, JSON and Parquet are supported; Parquet also needs `pip install pyarrow`. Run from `backend/`, and do a dry run first: it prints the validation report and writes nothing.
