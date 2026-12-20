@@ -20,6 +20,7 @@ Two lenses:
 
 These are signals for human investigation, not validated research gaps.
 """
+import threading
 from collections import Counter
 from itertools import combinations
 
@@ -41,6 +42,7 @@ class OpportunityFinder:
         self.vectors = vectors
         self.members = {t: {i for i, p in enumerate(corpus.papers) if t in p.derived.topics} for t in corpus.all_topics}
         self._cache: list[Opportunity] | None = None
+        self._lock = threading.Lock()
 
     def _centroid(self, idx: set[int]) -> np.ndarray | None:
         if not idx:
@@ -126,7 +128,9 @@ class OpportunityFinder:
 
     def all(self) -> list[Opportunity]:
         if self._cache is None:
-            self._cache = self._compute()
+            with self._lock:
+                if self._cache is None:
+                    self._cache = self._compute()
         return self._cache
 
     def report(self, lens: str, limit: int, min_papers: int, cross_domain_only: bool, domain: str | None) -> OpportunityReport:

@@ -15,13 +15,18 @@ const RETRIEVAL_NOTE: Record<SearchResponse["retrieval"], string> = {
 
 export function SearchPage() {
   const [params] = useSearchParams();
-  const q = params.get("q") ?? "";
-  const s = useAsync(() => api.search(q), [q]);
+  const q = (params.get("q") ?? "").trim().slice(0, 500);
+  const s = useAsync(() => (q ? api.search(q) : Promise.resolve(null)), [q]);
   return (
     <div className="container-cosmos py-10">
       <div className="max-w-2xl"><SearchBar key={q} initial={q} size="md" /></div>
+      {!q ? (
+        <div className="mt-10">
+          <EmptyState title="Search space research by meaning" hint="Ask a question or try a topic like “electric propulsion” or “lunar water ice”." />
+        </div>
+      ) : (
       <AsyncView state={s} loading="Searching the research universe…">
-        {(r) => (
+        {(r) => r && (
           <>
             <p className="mt-3 text-xs text-navy-500">{RETRIEVAL_NOTE[r.retrieval]}</p>
             <div className="mt-8">
@@ -45,6 +50,7 @@ export function SearchPage() {
           </>
         )}
       </AsyncView>
+      )}
     </div>
   );
 }

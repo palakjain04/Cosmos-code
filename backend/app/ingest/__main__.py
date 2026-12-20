@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--embedding-model", help="sentence-transformers model that produced the embeddings (needed to embed queries)")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed")
     ap.add_argument("--synthetic", action="store_true", help="mark every record as synthetic/test data (shows the demo-data notices in the UI)")
+    ap.add_argument("--build-db", action="store_true", help="also build cosmos.db (SQLite / Turso-ready with FTS5 + precomputed analytics)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
 
@@ -87,10 +88,22 @@ def main(argv: list[str] | None = None) -> int:
         manifest["embeddings"] = meta
     (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     (a.out / prebuilt.FILE).unlink(missing_ok=True)
+    prebuilt_index = None
     if emb is None:  # LSA search: prebuild the index so the API starts in seconds
         print("Building the search index…", file=sys.stderr)
-        path = prebuilt.save(prebuilt.build(papers, manifest["papers_sha256"]), a.out)
+        prebuilt_index = prebuilt.build(papers, manifest["papers_sha256"])
+        path = prebuilt.save(prebuilt_index, a.out)
         print(f"Wrote {path.name} ({path.stat().st_size / 1e6:.1f} MB)", file=sys.stderr)
+    if a.build_db:
+        from ..corpus import Corpus
+        from ..db.build import build_sqlite
+
+        print("Building SQLite/Turso database (cosmos.db)…", file=sys.stderr)
+        corpus = Corpus(papers=papers, domains=tax["domains"], countries=tax["countries"], manifest=manifest)
+        vecs = emb[0] if emb is not None else (prebuilt_index["doc_vectors"] if prebuilt_index else None)
+        method = "neural" if emb is not None else "lsa"
+        db_path = build_sqlite(corpus, a.out / "cosmos.db", vectors=vecs, vector_method=method)
+        print(f"Wrote {db_path.name} ({db_path.stat().st_size / 1e6:.2f} MB)", file=sys.stderr)
     print(f"\nWrote {len(papers)} papers to {a.out}. Start the API with DATA_MODE=production.", file=sys.stderr)
     return 0
 

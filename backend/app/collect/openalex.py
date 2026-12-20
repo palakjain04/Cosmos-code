@@ -29,9 +29,11 @@ SUBFIELDS = {
     "1912": "Space and Planetary Science",
     "2202": "Aerospace Engineering",
 }
+# Optional wider subfield when full astronomy coverage is requested (--include-astronomy).
+ASTRONOMY_SUBFIELD = ("3103", "Astronomy and Astrophysics")
 # Subfields whose papers are space science by definition. Aerospace also covers aircraft,
 # so its papers must pass the tagger's space-context check.
-TRUSTED_SUBFIELDS = {"1912"}
+TRUSTED_SUBFIELDS = {"1912", "3103"}
 
 
 def rebuild_abstract(inverted: dict | None) -> str:
@@ -51,11 +53,26 @@ class OpenAlexClient:
         self.calls = 0
         self.cost_usd = 0.0
 
+    def close(self) -> None:
+        self.http.close()
+
+    def __enter__(self) -> "OpenAlexClient":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
     def _get(self, params: dict) -> dict:
         if self.api_key:
             params = {**params, "api_key": self.api_key}
+        last_err: Exception | None = None
         for attempt in range(5):
-            r = self.http.get(API, params=params)
+            try:
+                r = self.http.get(API, params=params)
+            except (httpx.TimeoutException, httpx.RequestError) as e:
+                last_err = e
+                time.sleep(2 ** attempt)
+                continue
             if r.status_code == 200:
                 self.calls += 1
                 self.cost_usd += float(r.headers.get("X-RateLimit-Cost-USD", 0) or 0)
@@ -68,7 +85,7 @@ class OpenAlexClient:
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError(f"OpenAlex returned HTTP {r.status_code}: {r.text[:300]}")
-        raise RuntimeError("OpenAlex kept failing after 5 retries.")
+        raise RuntimeError(f"OpenAlex kept failing after 5 retries ({last_err or 'server error'}).")
 
     def sample(self, subfield: str, size: int, seed: int, years: tuple[int, int]) -> Iterator[dict]:
         """Yield up to `size` random works whose primary topic is in `subfield`.
@@ -89,3 +106,56 @@ class OpenAlexClient:
             yield from results
             if len(results) < PER_PAGE:
                 break
+
+    def iter_cursor(
+        self,
+        subfield: str,
+        years: tuple[int, int] = (1930, 2026),
+        from_publication_date: str | None = None,
+        require_abstract: bool = True,
+        max_works: int | None = None,
+    ) -> Iterator[dict]:
+        """Yield all matching works via OpenAlex cursor pagination (no 10k sample cap).
+
+        Pages are cached by page index under a filter-specific prefix so interrupted
+        historical backfills (e.g. 1930-2026 across daily $1 free quotas) can resume cleanly.
+        """
+        parts = [f"primary_topic.subfield.id:{subfield}", f"publication_year:{years[0]}-{years[1]}"]
+        if from_publication_date:
+            parts.append(f"from_publication_date:{from_publication_date}")
+        if require_abstract:
+            parts.append("has_abstract:true")
+        parts.extend(["language:en", "type:article|review|preprint"])
+        filt = ",".join(parts)
+
+        tag = f"cur-sf{subfield}-y{years[0]}-{years[1]}-abs{int(require_abstract)}"
+        if from_publication_date:
+            tag += f"-since{from_publication_date}"
+        cursor: str | None = "*"
+        yielded = 0
+        page = 1
+        while cursor:
+            cache = self.cache_dir / f"{tag}-p{page}.json"
+            if cache.exists():
+                data = json.loads(cache.read_text(encoding="utf-8"))
+            else:
+                data = self._get({
+                    "filter": filt,
+                    "per_page": PER_PAGE,
+                    "cursor": cursor,
+                    "select": FIELDS,
+                })
+                cache.write_text(json.dumps(data), encoding="utf-8")
+            results = data.get("results", [])
+            if not results:
+                break
+            for work in results:
+                yield work
+                yielded += 1
+                if max_works is not None and yielded >= max_works:
+                    return
+            next_cursor = (data.get("meta") or {}).get("next_cursor")
+            if not next_cursor or next_cursor == cursor:
+                break
+            cursor = next_cursor
+            page += 1

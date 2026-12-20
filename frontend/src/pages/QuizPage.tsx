@@ -240,7 +240,7 @@ function RoundView({ r, onDone }: { r: Round; onDone: (correct: boolean) => void
           <p className="mt-1 text-sm text-navy-700">{r.explain}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" autoFocus onClick={() => onDone(result)} className="rounded-full bg-violet-500 px-5 py-2 font-medium text-white hover:bg-violet-600">Next →</button>
-            {r.link && <Link to={r.link} target="_blank" className="text-sm font-medium text-violet-600 hover:underline">Open the research ↗</Link>}
+            {r.link && <Link to={r.link} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-violet-600 hover:underline">Open the research ↗</Link>}
           </div>
         </div>
       )}
@@ -255,7 +255,14 @@ export function QuizPage() {
   const [score, setScore] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [best, setBest] = useState(() => Number(localStorage.getItem(BEST_KEY) ?? 0));
+  const [best, setBest] = useState(() => {
+    try {
+      const n = Number(localStorage.getItem(BEST_KEY) ?? 0);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [game, setGame] = useState(0);
 
   useEffect(() => {
@@ -273,7 +280,10 @@ export function QuizPage() {
   const rank = useMemo(() => [...RANKS].reverse().find(([min]) => total > 0 && correct / total >= min) ?? RANKS[0], [correct, total]);
 
   useEffect(() => {
-    if (finished && score > best) { setBest(score); localStorage.setItem(BEST_KEY, String(score)); }
+    if (finished && score > best) {
+      setBest(score);
+      try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* storage unavailable */ }
+    }
   }, [finished, score, best]);
 
   const onDone = (ok: boolean) => {

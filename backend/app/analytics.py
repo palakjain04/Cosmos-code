@@ -116,7 +116,7 @@ class Analytics:
         out = []
         for m in self.c.all_missions:
             ps = [p for p in self.c.papers if m in p.derived.missions]
-            out.append(MissionSummary(id=slug(m), name=m, paper_count=len(ps), countries=len({p.country for p in ps}),
+            out.append(MissionSummary(id=slug(m), name=m, paper_count=len(ps), countries=len({p.country for p in ps if p.country}),
                                       top_topics=[r.value for r in self.rank(t for p in ps for t in p.derived.topics)[:3]]))
         return sorted(out, key=lambda x: -x.paper_count)
 
@@ -155,8 +155,8 @@ class Analytics:
             return None
         topics = [r for r in self.rank(t for p in ps for t in p.derived.topics) if kind != "topic" or r.value != name]
         return EntityProfile(
-            kind=kind, id=id, name=name, badge=badge, paper_count=len(ps), share=len(ps) / len(self.c.papers),
-            country_count=len({p.country for p in ps}), organization_count=len({o for p in ps for o in p.organizations}),
+            kind=kind, id=id, name=name, badge=badge, paper_count=len(ps), share=len(ps) / max(1, len(self.c.papers)),
+            country_count=len({p.country for p in ps if p.country}), organization_count=len({o for p in ps for o in p.organizations}),
             yearly=self.yearly(ps), top_topics=topics[:8],
             top_countries=self.rank((p.country for p in ps if p.country), self.c.country_id)[:8],
             top_organizations=self.rank(o for p in ps for o in p.organizations)[:6],

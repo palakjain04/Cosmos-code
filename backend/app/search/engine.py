@@ -62,7 +62,7 @@ class SearchEngine:
         """doc_vectors: precomputed, L2-normalised document embeddings in `embedder`'s space (optional).
         sparse: a prebuilt (fitted TfidfVectorizer, normalised matrix) pair from search/prebuilt.py (optional)."""
         self.papers, self.topics, self.embedder = papers, topics, embedder
-        docs = [doc_text(p) for p in papers]
+        docs = None if (doc_vectors is not None and sparse is not None) else [doc_text(p) for p in papers]
         self.dense = VectorIndex(doc_vectors if doc_vectors is not None else embedder.fit(docs))
         self.topic_vecs = embedder.encode(topics)
         if sparse is not None:
@@ -92,17 +92,34 @@ class SearchEngine:
         interpretation = self.interpret(query, qv)
         qterms = terms(query)
 
-        dense_ids, _ = self.dense.top_k(qv, candidates)
+        sem_all = self.dense.scores(qv)
         kw_all = (self.sparse @ normalize(self.tfidf.transform([query])).T).toarray().ravel()
-        sparse_ids = np.argsort(-kw_all)[:candidates]
-        pool = {int(i) for i in dense_ids} | {int(i) for i in sparse_ids if kw_all[i] > 0}
         if allowed is not None:
-            pool &= allowed
-        if not pool:
-            return interpretation, []
+            if not allowed:
+                return interpretation, []
+            idx = np.fromiter(allowed, dtype=int)
+            if len(idx) <= candidates * 2:
+                ids = idx
+            else:
+                k = min(candidates, len(idx))
+                d_top = idx[np.argpartition(-sem_all[idx], k - 1)[:k]]
+                s_scores = kw_all[idx]
+                s_top = idx[np.argpartition(-s_scores, k - 1)[:k]]
+                pool = {int(i) for i in d_top} | {int(i) for i in s_top if kw_all[i] > 0}
+                ids = np.fromiter(pool, dtype=int)
+        else:
+            n = len(self.papers)
+            if n == 0:
+                return interpretation, []
+            k = min(candidates, n)
+            dense_ids = np.argpartition(-sem_all, k - 1)[:k]
+            sparse_ids = np.argpartition(-kw_all, k - 1)[:k]
+            pool = {int(i) for i in dense_ids} | {int(i) for i in sparse_ids if kw_all[i] > 0}
+            if not pool:
+                return interpretation, []
+            ids = np.fromiter(pool, dtype=int)
 
-        ids = np.fromiter(pool, dtype=int)
-        sem = np.clip(self.dense.scores(qv)[ids], 0, 1)
+        sem = np.clip(sem_all[ids], 0, 1)
         kw = kw_all[ids] / (kw_all[ids].max() or 1)
         out: list[Scored] = []
         for j, i in enumerate(ids):

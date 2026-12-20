@@ -29,10 +29,22 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function safeHttpUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function Header({ p }: { p: Paper }) {
   const venue = p.journal ?? p.conference;
   const countryId = useTaxonomy().countryId(p.country);
-  const doiHref = p.doi ? `https://doi.org/${p.doi}` : null;
+  const doiHref = p.doi ? `https://doi.org/${encodeURIComponent(p.doi)}` : null;
+  const openAccessHref = safeHttpUrl(p.open_access_url);
+  const sourceHref = safeHttpUrl(p.source_url);
   return (
     <header className="pt-10">
       <nav aria-label="Breadcrumb" className="text-sm text-navy-500"><Link to="/papers" className="hover:text-violet-600">Papers</Link></nav>
@@ -46,7 +58,7 @@ function Header({ p }: { p: Paper }) {
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-500">
         <div><dt className="sr-only">Published</dt><dd className="tabular-nums">{p.publication_date}</dd></div>
         {venue && <div><dt className="sr-only">Venue</dt><dd>{venue}</dd></div>}
-        <div><dt className="sr-only">Type</dt><dd>{RESEARCH_TYPE[p.research_type]}</dd></div>
+        <div><dt className="sr-only">Type</dt><dd>{RESEARCH_TYPE[p.research_type] ?? p.research_type}</dd></div>
         {p.country && (
           <div><dt className="sr-only">Country</dt><dd>{countryId ? <Link to={`/countries/${countryId}`} className="hover:text-violet-600">{p.country}</Link> : p.country}</dd></div>
         )}
@@ -55,11 +67,11 @@ function Header({ p }: { p: Paper }) {
       </dl>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         {doiHref
-          ? <a href={doiHref} target="_blank" rel="noreferrer" className="rounded-full bg-violet-500 px-4 py-1.5 font-medium text-white hover:bg-violet-600">DOI: {p.doi}</a>
+          ? <a href={doiHref} target="_blank" rel="noopener noreferrer" className="rounded-full bg-violet-500 px-4 py-1.5 font-medium text-white hover:bg-violet-600">DOI: {p.doi}</a>
           : <span className="rounded-full bg-white/60 px-4 py-1.5 text-navy-500">No DOI available</span>}
-        {p.open_access_url && <a href={p.open_access_url} target="_blank" rel="noreferrer" className="rounded-full bg-mint-100 px-4 py-1.5 font-medium text-navy-900 hover:bg-mint-200">Read free (open access)</a>}
-        {p.doi && <a href={`https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}`} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Find on Google Scholar</a>}
-        {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Source</a>}
+        {openAccessHref && <a href={openAccessHref} target="_blank" rel="noopener noreferrer" className="rounded-full bg-mint-100 px-4 py-1.5 font-medium text-navy-900 hover:bg-mint-200">Read free (open access)</a>}
+        {p.doi && <a href={`https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Find on Google Scholar</a>}
+        {sourceHref && <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/70 px-4 py-1.5 text-navy-700 hover:bg-white">Source</a>}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <SavePaperButton paper={p} />

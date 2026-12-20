@@ -14,7 +14,6 @@ the weekly update uses it so newly published papers enter the sample.
 """
 import argparse
 import json
-import re
 import sys
 from collections import Counter
 from datetime import date
@@ -24,7 +23,7 @@ from ..config import ROOT
 from .convert import work_to_row
 from .lexicon import EXTRA_TOPICS
 from .quality import reject_reason
-from .openalex import SUBFIELDS, TRUSTED_SUBFIELDS, OpenAlexClient, rebuild_abstract
+from .openalex import ASTRONOMY_SUBFIELD, SUBFIELDS, TRUSTED_SUBFIELDS, OpenAlexClient, rebuild_abstract
 from .tagger import tag
 
 DEFAULT_TAXONOMY = ROOT / "data" / "mock" / "taxonomy.json"
@@ -44,9 +43,16 @@ def extended_taxonomy() -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m app.collect", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--per-subfield", type=int, default=10_000, help="random works per subfield (max 10,000)")
+    ap.add_argument("--mode", choices=("sample", "cursor"), default="sample",
+                    help="'sample' draws random works (max 10k/subfield); 'cursor' pages through all matching works (1930s-2026)")
+    ap.add_argument("--per-subfield", type=int, default=10_000, help="random works per subfield in sample mode (or max works in cursor mode)")
     ap.add_argument("--seed", type=int, default=7, help="sampling seed (same seed = same sample)")
-    ap.add_argument("--years", default="2015-2026", help="publication years, e.g. 2015-2026")
+    ap.add_argument("--years", default="2015-2026", help="publication years, e.g. 1930-2026")
+    ap.add_argument("--since", default=None, help="incremental sync: only works with publication_date >= YYYY-MM-DD (uses cursor mode)")
+    ap.add_argument("--allow-no-abstract-before", type=int, default=1980,
+                    help="allow title-only historical papers before this year when abstract is missing (default: 1980)")
+    ap.add_argument("--include-astronomy", action="store_true",
+                    help="also collect OpenAlex subfield 3103 (Astronomy and Astrophysics)")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "raw" / "openalex_export.jsonl")
     ap.add_argument("--cache", type=Path, default=ROOT / "data" / "raw" / "openalex")
     ap.add_argument("--dry-run", action="store_true", help="fetch one page per subfield and print stats only")
@@ -58,49 +64,67 @@ def main(argv: list[str] | None = None) -> int:
     if a.fresh:
         a.cache = a.cache / date.today().isoformat()
 
+    mode = "cursor" if a.since else a.mode
     y0, y1 = (int(x) for x in a.years.split("-"))
     size = 100 if a.dry_run else a.per_subfield
-    client = OpenAlexClient(a.cache)
+    subfields = dict(SUBFIELDS)
+    if a.include_astronomy:
+        subfields[ASTRONOMY_SUBFIELD[0]] = ASTRONOMY_SUBFIELD[1]
+
     seen, rows = set(), []
     stats: Counter = Counter()
     topic_counts: Counter = Counter()
 
-    for subfield, name in SUBFIELDS.items():
-        print(f"Sampling {size:,} works from '{name}' ({y0}-{y1})...", file=sys.stderr)
-        for work in client.sample(subfield, size, a.seed, (y0, y1)):
-            stats["fetched"] += 1
-            wid = work.get("id")
-            if wid in seen:
-                stats["duplicate"] += 1
-                continue
-            seen.add(wid)
-            title = work.get("display_name") or ""
-            abstract = rebuild_abstract(work.get("abstract_inverted_index"))
-            if not title or len(abstract) < 100:
-                stats["no usable abstract"] += 1
-                continue
-            if reason := reject_reason(title, abstract):
-                stats[reason] += 1
-                continue
-            tags = tag(title, abstract, trusted=subfield in TRUSTED_SUBFIELDS)
-            if not tags.is_space:
-                stats["not space research"] += 1
-                continue
-            if not tags.topics:
-                stats["no COSMOS topic"] += 1
-                continue
-            rows.append(work_to_row(work, tags))
-            topic_counts.update(tags.topics)
-            stats["kept"] += 1
+    with OpenAlexClient(a.cache) as client:
+        for subfield, name in subfields.items():
+            if mode == "cursor":
+                max_works = 100 if a.dry_run else (None if a.per_subfield == 10_000 and not a.since else a.per_subfield)
+                require_abs = y0 >= a.allow_no_abstract_before
+                print(f"Cursor-fetching '{name}' ({y0}-{y1}, since={a.since or 'all'}, require_abstract={require_abs})...", file=sys.stderr)
+                stream = client.iter_cursor(subfield, (y0, y1), from_publication_date=a.since,
+                                            require_abstract=require_abs, max_works=max_works)
+            else:
+                print(f"Sampling {size:,} works from '{name}' ({y0}-{y1})...", file=sys.stderr)
+                stream = client.sample(subfield, size, a.seed, (y0, y1))
 
-    report = {
-        "requests": client.calls,
-        "cost_usd": round(client.cost_usd, 4),
-        **dict(stats),
-        "with_country": sum(1 for r in rows if r["country"]),
-        "with_mission": sum(1 for r in rows if r["missions"]),
-        "topics": dict(topic_counts.most_common()),
-    }
+            for work in stream:
+                stats["fetched"] += 1
+                wid = work.get("id")
+                if wid in seen:
+                    stats["duplicate"] += 1
+                    continue
+                seen.add(wid)
+                title = work.get("display_name") or ""
+                abstract = rebuild_abstract(work.get("abstract_inverted_index"))
+                pub_year = work.get("publication_year") or 0
+                allow_short_abs = pub_year < a.allow_no_abstract_before
+                if not title or (len(abstract) < 100 and not allow_short_abs):
+                    stats["no usable abstract"] += 1
+                    continue
+                if reason := reject_reason(title, abstract):
+                    stats[reason] += 1
+                    continue
+                kw_text = " ".join(k["display_name"] for k in (work.get("keywords") or []) if k.get("display_name"))
+                tags = tag(title, abstract or kw_text, trusted=subfield in TRUSTED_SUBFIELDS)
+                if not tags.is_space:
+                    stats["not space research"] += 1
+                    continue
+                if not tags.topics:
+                    stats["no COSMOS topic"] += 1
+                    continue
+                rows.append(work_to_row(work, tags))
+                topic_counts.update(tags.topics)
+                stats["kept"] += 1
+
+        report = {
+            "mode": mode,
+            "requests": client.calls,
+            "cost_usd": round(client.cost_usd, 4),
+            **dict(stats),
+            "with_country": sum(1 for r in rows if r["country"]),
+            "with_mission": sum(1 for r in rows if r["missions"]),
+            "topics": dict(topic_counts.most_common()),
+        }
     print(json.dumps(report, indent=2, ensure_ascii=False))
     if a.dry_run:
         print("\nDry run: nothing written.", file=sys.stderr)

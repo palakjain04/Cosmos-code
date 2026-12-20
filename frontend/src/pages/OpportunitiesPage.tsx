@@ -50,16 +50,18 @@ function Table({ items }: { items: Opportunity[] }) {
 
 export function OpportunitiesPage() {
   const [params, setParams] = useSearchParams();
-  const lens = (params.get("lens") as OpportunityLens) || "underexplored";
+  const rawLens = params.get("lens");
+  const active = LENSES.find((l) => l.id === rawLens) ?? LENSES[0];
+  const lens: OpportunityLens = active.id;
   const domain = params.get("domain") ?? "";
   const cross = params.get("cross") === "1";
-  const minPapers = Number(params.get("min") ?? 1);
+  const rawMin = Number(params.get("min") ?? 1);
+  const minPapers = Number.isInteger(rawMin) && rawMin >= 1 ? rawMin : 1;
   const { domains } = useTaxonomy();
   const view = params.get("view") === "table" ? "table" : "cards";
   const set = (k: string, v: string | null) => { const p = new URLSearchParams(params); v ? p.set(k, v) : p.delete(k); setParams(p, { replace: true }); };
 
   const s = useAsync(() => api.getOpportunities({ lens, domain: domain || undefined, cross_domain_only: cross, min_papers: minPapers, limit: 30 }), [lens, domain, cross, minPapers]);
-  const active = LENSES.find((l) => l.id === lens)!;
 
   return (
     <div className="container-cosmos py-10">

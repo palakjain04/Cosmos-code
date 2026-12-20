@@ -41,8 +41,9 @@ def abstract_mismatch(title: str, abstract: str) -> bool:
 def reject_reason(title: str, abstract: str) -> str | None:
     if not_research(title):
         return "not a research paper"
-    if non_english_abstract(abstract):
-        return "abstract not in English"
-    if abstract_mismatch(title, abstract):
-        return "abstract doesn't match title"
+    if abstract:
+        if non_english_abstract(abstract):
+            return "abstract not in English"
+        if abstract_mismatch(title, abstract):
+            return "abstract doesn't match title"
     return None

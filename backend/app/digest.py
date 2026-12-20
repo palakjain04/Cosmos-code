@@ -54,10 +54,16 @@ def render(picked: list[dict], interests: dict, days: int, site: str | None) -> 
     subject = f"COSMOS weekly: {len(picked)} new paper{'s' if len(picked) != 1 else ''} ({scope})"
     shown = picked[:MAX_PAPERS]
 
+    def _safe_url(u: str | None) -> str:
+        if not u:
+            return ""
+        s = u.strip()
+        return s if s.startswith(("https://", "http://")) else ""
+
     def link(p: dict) -> str:
-        if site:
-            return f"{site.rstrip('/')}/papers/{p['paper_id']}"
-        return f"https://doi.org/{p['doi']}" if p.get("doi") else (p.get("source_url") or "")
+        if site and site.strip().startswith(("https://", "http://")):
+            return f"{site.strip().rstrip('/')}/papers/{p['paper_id']}"
+        return f"https://doi.org/{p['doi']}" if p.get("doi") else _safe_url(p.get("source_url"))
 
     lines = [f"New papers published in the last {days} days that this week's update added ({scope}).", ""]
     for p in shown:

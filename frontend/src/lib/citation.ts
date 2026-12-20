@@ -42,8 +42,9 @@ export function bibtex(p: Paper) {
 }
 
 const csvCell = (v: unknown) => {
-  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 export function toCsv(papers: Paper[]) {
@@ -66,7 +67,7 @@ export function download(filename: string, text: string, type = "text/plain") {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function exportPapers(papers: Paper[], format: "csv" | "bib", name = "cosmos-papers") {

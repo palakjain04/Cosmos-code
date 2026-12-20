@@ -16,6 +16,7 @@ from .schemas import (
     CorpusStats, CountrySummary, Domain, EmergingSignal, EntityProfile, Facets, MissionSummary, Page, Paper,
     AskRequest, AskResponse, Taxonomy, GraphNeighborhood, OpportunityReport, PaperRow, TrendReport, RecommendationSet, SearchResponse, SearchResult, TopicLink, TopicSummary,
 )
+from .db import DBClient, DatabaseStore
 from .graph import KnowledgeGraph
 from .opportunities import OpportunityFinder
 from .rag.assistant import ResearchAssistant
@@ -40,12 +41,17 @@ class State:
     opportunities: OpportunityFinder
     assistant: ResearchAssistant
     vector_note: str
+    db: Optional[DatabaseStore] = None
 
 
 def build_state() -> "State":
     s = State()
     s.corpus = Corpus.load(settings.data_dir)
     s.analytics = Analytics(s.corpus)
+    if settings.turso_url:
+        s.db = DatabaseStore(DBClient(turso_url=settings.turso_url, auth_token=settings.turso_auth_token))
+    elif (settings.data_dir / "cosmos.db").exists():
+        s.db = DatabaseStore(DBClient(sqlite_path=settings.data_dir / "cosmos.db"))
     v = setup_vectors(s.corpus.papers, settings.data_dir, settings.embedder, settings.st_model, [doc_text(p) for p in s.corpus.papers])
     index = prebuilt.load(settings.data_dir) if v.search_embedder.name == "lsa" and v.search_doc_vectors is None else None
     if index:
@@ -63,7 +69,8 @@ def build_state() -> "State":
     # so a serverless cold start stays short.
     s.trends.report(3)     # warm the default trend window (same key the endpoints use)
     s.assistant = ResearchAssistant(s.engine, s.corpus.papers, make_provider(settings.llm_provider, settings.llm_model))
-    log.info("Loaded %d papers (%s mode, %s retrieval)", len(s.corpus.papers), settings.data_mode, s.engine.retrieval)
+    log.info("Loaded %d papers (%s mode, %s retrieval, db=%s)", len(s.corpus.papers), settings.data_mode,
+             s.engine.retrieval, s.db.db.mode if s.db else "json")
     return s
 
 
@@ -157,7 +164,7 @@ def graph(entity_id: str, per_kind: int = Query(4, ge=1, le=12), s: State = Depe
 
 
 @app.get("/graph/topics", response_model=list[TopicLink])
-def topic_graph(limit: int = Query(40, le=500), s: State = Depends(st)):
+def topic_graph(limit: int = Query(40, ge=1, le=500), s: State = Depends(st)):
     return s.analytics.topic_links(limit)
 
 
@@ -167,7 +174,7 @@ def trends(recent_years: int = Query(3, ge=1, le=6), s: State = Depends(st)):
 
 
 @app.get("/trends/emerging", response_model=list[EmergingSignal])
-def emerging(limit: int = Query(6, le=50), s: State = Depends(st)):
+def emerging(limit: int = Query(6, ge=1, le=50), s: State = Depends(st)):
     """Topics the trend analysis classes as emerging or growing (same method as /trends)."""
     topics = [t for t in s.trends.report(3).topics if t.status in ("emerging", "growing")]
     return [EmergingSignal(topic_id=t.topic_id, topic=t.topic, paper_count=t.total, recent_count=t.recent,
@@ -230,13 +237,13 @@ def papers(
 
 
 @app.get("/papers/new", response_model=list[Paper])
-def new_papers(days: int = Query(30, ge=1, le=365), limit: int = Query(8, le=50), s: State = Depends(st)):
+def new_papers(days: int = Query(30, ge=1, le=365), limit: int = Query(8, ge=1, le=50), s: State = Depends(st)):
     """Papers published in the last `days` days that the latest weekly update added."""
     return s.analytics.new_papers(days, limit)
 
 
 @app.get("/papers/recent", response_model=list[Paper])
-def recent(limit: int = Query(6, le=50), s: State = Depends(st)):
+def recent(limit: int = Query(6, ge=1, le=50), s: State = Depends(st)):
     return s.analytics.recent(limit)
 
 
@@ -249,7 +256,7 @@ def paper(paper_id: str, s: State = Depends(st)):
 
 
 @app.get("/search", response_model=SearchResponse)
-def search(q: str = Query(..., min_length=1, max_length=500), limit: int = Query(20, le=100),
+def search(q: str = Query(..., min_length=1, max_length=500), limit: int = Query(20, ge=1, le=100),
            f: Filters = Depends(), s: State = Depends(st)):
     interpretation, scored = s.engine.search(q, f.allowed(s))
     return SearchResponse(

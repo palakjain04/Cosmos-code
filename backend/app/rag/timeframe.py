@@ -23,6 +23,10 @@ FILLER = set("""what whats what's which is are was were has have been be new new
     week weeks month months year years day days today yesterday""".split())
 
 
+_MIN_DATE = date(1900, 1, 1)
+_SHORT_TOPICAL = {"ai", "ml", "rl", "ir", "uv", "3d", "rf", "eo", "gn"}
+
+
 @dataclass
 class Timeframe:
     start: str   # ISO date, inclusive
@@ -32,11 +36,21 @@ class Timeframe:
 
     @property
     def topical(self) -> bool:
-        return any(w not in FILLER and len(w) > 2 for w in re.findall(r"[a-z0-9'-]+", self.rest.lower()))
+        return any(
+            w not in FILLER and (len(w) > 2 or w in _SHORT_TOPICAL)
+            for w in re.findall(r"[a-z0-9'-]+", self.rest.lower())
+        )
 
 
 def _num(s: str) -> int:
     return int(s) if s.isdigit() else NUMBERS[s]
+
+
+def _safe_subtract_days(base: date, days: int) -> date:
+    """Subtract days from base without overflowing date.min, clamped at _MIN_DATE."""
+    max_days = (base - _MIN_DATE).days
+    clamped = max(0, min(days, max_days))
+    return base - timedelta(days=clamped)
 
 
 def parse(question: str, today: date | None = None) -> Timeframe | None:
@@ -45,41 +59,43 @@ def parse(question: str, today: date | None = None) -> Timeframe | None:
     iso = today.isoformat()
 
     def tf(start: date, end: date, label: str, span: tuple[int, int]) -> Timeframe:
+        start = max(_MIN_DATE, start)
+        end = max(start, end)
         rest = (question[:span[0]] + " " + question[span[1]:]).strip()
         return Timeframe(start.isoformat(), end.isoformat(), label, rest)
 
     if m := re.search(rf"\b(?:last|past|previous)\s+{_N}\s+(day|week|month|year)s?\b", q):
-        n, unit = _num(m.group(1)), m.group(2)
-        return tf(today - timedelta(days=n * UNITS[unit]), today, f"the last {n} {unit}{'s' if n > 1 else ''}", m.span())
+        n, unit = max(1, min(_num(m.group(1)), 500)), m.group(2)
+        return tf(_safe_subtract_days(today, n * UNITS[unit]), today, f"the last {n} {unit}{'s' if n > 1 else ''}", m.span())
     if m := re.search(r"\b(?:last|past|previous)\s+(day|week|month)\b", q):
         unit = m.group(1)
-        return tf(today - timedelta(days=UNITS[unit]), today, f"the last {UNITS[unit]} days", m.span())
+        return tf(_safe_subtract_days(today, UNITS[unit]), today, f"the last {UNITS[unit]} days", m.span())
     if m := re.search(r"\b(?:this|current)\s+week\b", q):
-        return tf(today - timedelta(days=today.weekday()), today, "this week", m.span())
+        return tf(_safe_subtract_days(today, today.weekday()), today, "this week", m.span())
     if m := re.search(r"\b(?:this|current)\s+month\b", q):
         return tf(today.replace(day=1), today, f"{today:%B %Y}", m.span())
     if m := re.search(r"\b(?:this|current)\s+year\b", q):
         return tf(date(today.year, 1, 1), today, str(today.year), m.span())
     if m := re.search(r"\b(?:last|previous)\s+year\b", q):
-        y = today.year - 1
+        y = max(1900, today.year - 1)
         return tf(date(y, 1, 1), date(y, 12, 31), str(y), m.span())
     if m := re.search(r"\bpast\s+year\b", q):
-        return tf(today - timedelta(days=365), today, "the last 12 months", m.span())
+        return tf(_safe_subtract_days(today, 365), today, "the last 12 months", m.span())
     if m := re.search(r"\b(?:today|yesterday)\b", q):
-        return tf(today - timedelta(days=1), today, "the last day", m.span())
+        return tf(_safe_subtract_days(today, 1), today, "the last day", m.span())
     if m := re.search(r"\bbetween\s+((?:19|20)\d\d)\s+and\s+((?:19|20)\d\d)\b", q):
         a, b = sorted((int(m.group(1)), int(m.group(2))))
         return tf(date(a, 1, 1), date(b, 12, 31), f"{a}–{b}", m.span())
     if m := re.search(r"\b(?:since|after|from)\s+((?:19|20)\d\d)\b", q):
-        y = int(m.group(1)) + (1 if "after" in m.group(0) else 0)
+        y = min(today.year, int(m.group(1)) + (1 if "after" in m.group(0) else 0))
         return tf(date(y, 1, 1), today, f"{y} onwards", m.span())
     if m := re.search(r"\b(?:before|until)\s+((?:19|20)\d\d)\b", q):
-        y = int(m.group(1)) - (1 if "before" in m.group(0) else 0)
-        return tf(date(1900, 1, 1), date(y, 12, 31), f"up to {y}", m.span())
+        y = max(1900, int(m.group(1)) - (1 if "before" in m.group(0) else 0))
+        return tf(_MIN_DATE, date(y, 12, 31), f"up to {y}", m.span())
     if m := re.search(r"\b(?:in|during)\s+((?:19|20)\d\d)\b", q):
         y = int(m.group(1))
         return tf(date(y, 1, 1), date(y, 12, 31), str(y), m.span())
     if m := re.search(r"\b(?:recent(?:ly)?|latest|newest|what'?s new|whats new)\b", q):
         # "Recent" has no exact window; the last 12 months, newest first.
-        return Timeframe((today - timedelta(days=365)).isoformat(), iso, "the last 12 months", question)
+        return Timeframe(_safe_subtract_days(today, 365).isoformat(), iso, "the last 12 months", question)
     return None

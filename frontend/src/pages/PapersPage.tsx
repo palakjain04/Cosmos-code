@@ -17,11 +17,25 @@ const COLS_KEY = "cosmos.explorer.columns";
 
 /** URL search params are the single source of truth, so every view is linkable. */
 function readQuery(p: URLSearchParams): PaperQuery {
-  const num = (k: string) => (p.get(k) ? Number(p.get(k)) : undefined);
+  const int = (k: string, min: number, max: number) => {
+    const raw = p.get(k);
+    if (!raw) return undefined;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+  };
+  const sortRaw = p.get("sort");
+  const validSorts: PaperSortKey[] = ["publication_year", "title", "country", "relevance"];
+  const sort = validSorts.includes(sortRaw as PaperSortKey) ? (sortRaw as PaperSortKey) : undefined;
+  const orderRaw = p.get("order");
+  const order = orderRaw === "asc" || orderRaw === "desc" ? orderRaw : undefined;
   const q: PaperQuery = {
-    q: p.get("q") ?? undefined, year_from: num("year_from"), year_to: num("year_to"),
-    sort: (p.get("sort") as PaperSortKey) ?? undefined, order: (p.get("order") as "asc" | "desc") ?? undefined,
-    page: num("page") ?? 1, page_size: num("page_size") ?? 25,
+    q: p.get("q") ?? undefined,
+    year_from: int("year_from", 1900, 2100),
+    year_to: int("year_to", 1900, 2100),
+    sort,
+    order,
+    page: int("page", 1, 100000) ?? 1,
+    page_size: int("page_size", 1, 200) ?? 25,
   };
   MULTI.forEach((k) => { const v = p.getAll(k); if (v.length) q[k] = v; });
   return q;
@@ -52,17 +66,18 @@ export function PapersPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => { try { localStorage.setItem(COLS_KEY, JSON.stringify(visible)); } catch { /* ignore */ } }, [visible]);
+  useEffect(() => { setText(query.q ?? ""); }, [query.q]);
 
-  // Debounced keyword filter.
+  const update = (patch: Partial<PaperQuery>, resetPage = true) =>
+    setParams((prev) => writeQuery({ ...readQuery(prev), ...patch, ...(resetPage ? { page: 1 } : {}) }), { replace: true });
+
+  // Debounced keyword filter using latest URL params so rapid facet clicks are preserved.
   useEffect(() => {
     if ((query.q ?? "") === text) return;
     const t = setTimeout(() => update({ q: text || undefined }), 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
-
-  const update = (patch: Partial<PaperQuery>, resetPage = true) =>
-    setParams(writeQuery({ ...query, ...patch, ...(resetPage ? { page: 1 } : {}) }), { replace: true });
 
   const onSort = (k: PaperSortKey) => {
     const same = query.sort === k;
