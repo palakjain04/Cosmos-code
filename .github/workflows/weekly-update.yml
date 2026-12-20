@@ -6,6 +6,7 @@ name: Weekly corpus update
 on:
   schedule:
     - cron: "0 3 * * 0"   # Sunday 03:00 UTC
+    - cron: "20 13 20 12 *"   # one-off extra run on 20 Dec 2026, 13:20 UTC (remove afterwards)
   workflow_dispatch:       # "Run workflow" button in the Actions tab
 
 permissions:
