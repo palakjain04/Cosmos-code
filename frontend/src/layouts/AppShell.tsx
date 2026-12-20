@@ -12,6 +12,8 @@ const NAV = [
   { to: "/trends", label: "Trends" },
   { to: "/countries", label: "Countries" },
   { to: "/india", label: "India" },
+  { to: "/world", label: "World Map" },
+  { to: "/timeline", label: "Timeline" },
   { to: "/missions", label: "Missions" },
   { to: "/papers", label: "Papers" },
   { to: "/opportunities", label: "Opportunities" },
