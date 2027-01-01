@@ -15,7 +15,14 @@ import { IndiaPage } from "./pages/IndiaPage";
 import { TimelinePage } from "./pages/TimelinePage";
 import { WorldMapPage } from "./pages/WorldMapPage";
 import { JigsawPlayPage, JigsawSetupPage } from "./pages/JigsawPage";
+import { CosmicLabHubPage } from "./pages/CosmicLabHubPage";
 import { QuizPage } from "./pages/QuizPage";
+import { AstroWordlePage } from "./pages/games/AstroWordlePage";
+import { SpaceTriviaPage } from "./pages/games/SpaceTriviaPage";
+import { CosmicConnectionsPage } from "./pages/games/CosmicConnectionsPage";
+import { OrbitMemoryPage } from "./pages/games/OrbitMemoryPage";
+import { TimelineGamePage } from "./pages/games/TimelineGamePage";
+import { SignalDecoderPage } from "./pages/games/SignalDecoderPage";
 import { PaperPage } from "./pages/PaperPage";
 import { PapersPage } from "./pages/PapersPage";
 import { ResearchMapPage } from "./pages/ResearchMapPage";
@@ -57,9 +64,16 @@ const router = createBrowserRouter([
       { path: "/opportunities", element: <OpportunitiesPage /> },
       { path: "/assistant", element: <AssistantPage /> },
       { path: "/library", element: <LibraryPage /> },
-      { path: "/quiz", element: <QuizPage /> },
+      { path: "/quiz", element: <CosmicLabHubPage /> },
+      { path: "/quiz/research", element: <QuizPage /> },
       { path: "/quiz/jigsaw", element: <JigsawSetupPage /> },
       { path: "/quiz/jigsaw/play", element: <JigsawPlayPage /> },
+      { path: "/quiz/wordle", element: <AstroWordlePage /> },
+      { path: "/quiz/trivia", element: <SpaceTriviaPage /> },
+      { path: "/quiz/connections", element: <CosmicConnectionsPage /> },
+      { path: "/quiz/memory", element: <OrbitMemoryPage /> },
+      { path: "/quiz/timeline-game", element: <TimelineGamePage /> },
+      { path: "/quiz/hangman", element: <SignalDecoderPage /> },
       { path: "/india", element: <IndiaPage /> },
       { path: "/world", element: <WorldMapPage /> },
       { path: "/timeline", element: <TimelinePage /> },

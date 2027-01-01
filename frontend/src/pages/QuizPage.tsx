@@ -294,7 +294,7 @@ export function QuizPage() {
 
   return (
     <div className="container-cosmos max-w-3xl py-12">
-      <p className="eyebrow">Cosmic Lab</p>
+      <p className="eyebrow"><Link to="/quiz" className="hover:underline">Cosmic Lab</Link></p>
       <h1 className="mt-1 text-4xl font-bold text-navy-900">Research puzzles</h1>
       <p className="mt-2 text-navy-500">Every puzzle is built from real papers in COSMOS, so the answers come from the data. New puzzles every game, and new papers every Sunday.</p>
 
